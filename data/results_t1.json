@@ -1,0 +1,158 @@
+{
+  "dps": 80,
+  "lambda_lemma_failure": {
+    "angle_evolution": [
+      {
+        "angle_rad": "0",
+        "s": "0.0",
+        "vx_unit": "0",
+        "vy_unit": "1.00000000000000000000000000000"
+      },
+      {
+        "angle_rad": "0.404491010106591917536177153028",
+        "s": "0.25",
+        "vx_unit": "-0.393550895520456173782615867113",
+        "vy_unit": "0.919302829667703670953485752343"
+      },
+      {
+        "angle_rad": "0.503418077666086530929919252015",
+        "s": "0.5",
+        "vx_unit": "-0.482422377495546630908600199221",
+        "vy_unit": "0.875938724849828924127852110240"
+      },
+      {
+        "angle_rad": "0.537441574029211698997116677796",
+        "s": "1.0",
+        "vx_unit": "-0.511939927232428722826786067111",
+        "vy_unit": "0.859021251719220031633072631180"
+      },
+      {
+        "angle_rad": "0.540399470649100717784557118460",
+        "s": "2.0",
+        "vx_unit": "-0.514478580065596733410172800245",
+        "vy_unit": "0.857503230695772580936277677073"
+      },
+      {
+        "angle_rad": "0.540419500264457121385483478254",
+        "s": "5.0",
+        "vx_unit": "-0.514495755422272623775528821911",
+        "vy_unit": "0.857492925715696519909491392651"
+      }
+    ],
+    "eigenvalues": [
+      -4,
+      1
+    ],
+    "exact_q_of_t": "q0 / (1 + 3*q0^3*t)^(1/3)",
+    "limiting_angle_to_Wu_deg": {
+      "mid": "30.9637565320735214171076798408",
+      "rad": "2.023461340e-79"
+    },
+    "limiting_angle_to_Wu_rad": {
+      "mid": "0.54041950027058415544357836460859991",
+      "rad": "1.830410924e-81"
+    },
+    "limiting_unit_vector": "(-3, 5) / sqrt(34)",
+    "matrix_A": [
+      [
+        -4,
+        -3
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "mcgehee_reduction": {
+    "DP_origin_is_identity": true,
+    "centrifugal_expr": "J^2*(q+p)^4/32",
+    "centrifugal_order": 4,
+    "dipole_vanishes": true,
+    "kepler_core": "-q*p",
+    "quadrupole_expr": "mu*(1-mu)*(3*cos(phi)^2 - 1)/2",
+    "quadrupole_mcgehee_order": 6,
+    "symplectic_pullback_coeff": "-2^(7/2) / (q+p)^3"
+  },
+  "shilnikov_constants": {
+    "c_shil_deriv_2_3_pi_16_pow_2_3": {
+      "mid": "0.22521397417195751571890609144252054",
+      "rad": "2.251154134e-81"
+    },
+    "c_shil_pi_16_pow_2_3": {
+      "mid": "0.33782096125793627357835913716378081",
+      "rad": "2.447192451e-81"
+    },
+    "c_shil_window_16_9_pi_16_pow_4_3": {
+      "mid": "0.20288533664930858791205601114149089",
+      "rad": "3.799737635e-81"
+    },
+    "offdiag_check_xi_0.45_eta_0.30_T_1e6": {
+      "dx_dxi_corrected_xi_m4_eta_m1": "1.83072884557807257608215082207e-9",
+      "dx_dxi_fd": "1.82976416117681294850433848233e-9",
+      "dx_dxi_printed_xi_eta_m5_2": "3.36326364679558317812961541870e-9",
+      "rel_err_corrected": "5.272e-04",
+      "rel_err_printed_215": "8.381e-01",
+      "x_asym_rel_err": "6.432e-09",
+      "x_exact": "0.000112605786394464916599825908139"
+    },
+    "offdiag_ratio_printed_215": "(eta/xi)^(3/2)",
+    "two_ninths_correction_exact": true
+  },
+  "shilnikov_transit_G": {
+    "exact_closed_form": "(1/8)*(e^s*(e^(2s)-1)/(e^(2s)+1)^2 + atan(e^s))",
+    "limit_minus_inf": "0",
+    "limit_plus_inf": "pi/16",
+    "max_abs_diff_quad": "4.617e-71",
+    "pi_over_16": {
+      "mid": "0.19634954084936207740391521145496893",
+      "rad": "1.317774745e-82"
+    },
+    "samples": [
+      {
+        "G_exact": "0.00079970695670032221853334562486952140",
+        "abs_diff_quad": "3.259e-76",
+        "sigma": "-2.0"
+      },
+      {
+        "G_exact": "0.098174770424681038701957605727484465",
+        "abs_diff_quad": "2.696e-72",
+        "sigma": "0.0"
+      },
+      {
+        "G_exact": "0.18313250984994551992442287521513753",
+        "abs_diff_quad": "1.313e-71",
+        "sigma": "1.0"
+      },
+      {
+        "G_exact": "0.19630858714154043194569971610625999",
+        "abs_diff_quad": "4.617e-71",
+        "sigma": "3.0"
+      },
+      {
+        "G_exact": "0.19634953577275830774470650482134374",
+        "abs_diff_quad": "1.839e-71",
+        "sigma": "6.0"
+      }
+    ],
+    "tail_coeffs_neg": {
+      "e^3s": "1/3",
+      "e^5s": "-3/5",
+      "e^7s": "6/7"
+    },
+    "tail_coeffs_pos": {
+      "e^-3s": "-1/3",
+      "e^-5s": "3/5",
+      "e^-7s": "-6/7"
+    }
+  },
+  "sitnikov_check": {
+    "O4_vanishes": true,
+    "O6_expr": "(q+p)^6 * rho_t^2 / 128",
+    "leading_K_eps": "-q*p",
+    "printed_K_eps": "+q*p",
+    "printed_pullback_sign_missing": true,
+    "pullback_coeff": "-4/x^3"
+  },
+  "theorem": "T1"
+}

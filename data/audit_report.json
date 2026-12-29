@@ -1,0 +1,199 @@
+{
+  "audit": "PC-1588 primary-source audit",
+  "checked_by_calculation": [
+    {
+      "computed_metric": "0",
+      "detail": "Exact symplectic pullback and Kepler core match printed equation.",
+      "flagged": false,
+      "id": "AUD-01",
+      "location": "Lemma 2.2, p. 9 (PNG inspected)",
+      "printed_claim": "Psi^*(dr ^ dy) = -2^(7/2)/(q+p)^3 dq ^ dp; K_mu = -qp + O_4",
+      "source": "arXiv:2411.02761v1",
+      "status": "PASS",
+      "tolerance": "1e-12"
+    },
+    {
+      "computed_metric": "0",
+      "detail": "Visually confirmed p.10 PNG carries fraction bar & numerator q (txtwrite dropped it); ODE solved exactly.",
+      "flagged": false,
+      "id": "AUD-02",
+      "location": "Sec. 2.2.1, p. 10 (PNG inspected)",
+      "printed_claim": "q(t) = q/(1 + 3*q^3*t)^(1/3); lim v/||v|| = (-3,5)/sqrt(34)",
+      "source": "arXiv:2411.02761v1",
+      "status": "PASS",
+      "tolerance": "1e-12"
+    },
+    {
+      "computed_metric": "1.61727e-173",
+      "detail": "Visually confirmed outer 1/8 wraps both terms on p.33 PNG; derivative and pi/16 limit exact.",
+      "flagged": false,
+      "id": "AUD-03",
+      "location": "Lemma 4.5, p. 33 (PNG inspected)",
+      "printed_claim": "G(sigma) = (1/8)(e^s(e^{2s}-1)/(e^{2s}+1)^2 + atan(e^s)); G(+oo)=pi/16",
+      "source": "arXiv:2411.02761v1",
+      "status": "PASS",
+      "tolerance": "1e-30"
+    },
+    {
+      "computed_metric": "0.837117",
+      "detail": "Exact differentiation of p.34 gives xi^{-4} eta^{-1} (resp. xi^{-1} eta^{-4}); agrees on diagonal xi=eta but differs by (eta/xi)^{3/2} off diagonal (83.7% relative error at (0.45,0.30)).",
+      "flagged": true,
+      "id": "AUD-04",
+      "location": "Prop. 2.4 Eqs. (2.15),(2.17), p. 13 vs p. 34 (PNG inspected)",
+      "printed_claim": "d_xi x_T, d_eta y_T ~ (2/(3 T^{5/3}))*(pi/16)^{2/3} * (xi*eta)^{-5/2}",
+      "source": "arXiv:2411.02761v1",
+      "status": "FLAGGED",
+      "tolerance": "1e-06"
+    },
+    {
+      "computed_metric": "452.389",
+      "detail": "On (k*pi,(k+1/2)*pi) with k odd, tan(x)>0 & sin(x)<0 whereas -48x<0; also mixes 4 vs 4^3=64, drops J^3, sigma_J, and -sin/(2q^2) term. Exact condition is cos((4J/q)^3)=0, sin=+1.",
+      "flagged": true,
+      "id": "AUD-05",
+      "location": "Lemma 5.3 Eq. (5.7), p. 37 (PNG inspected)",
+      "printed_claim": "tan(4 q_0^-3) = -192 q_0^-3; x in [k*pi, (k+1/2)*pi], k odd, sin -> +1",
+      "source": "arXiv:2411.02761v1",
+      "status": "FLAGGED",
+      "tolerance": "1e-06"
+    },
+    {
+      "computed_metric": "0.9375",
+      "detail": "Exact leading coefficient is -18432*mu*sigJ*J^6*q^-9 (factor 16=4^2 larger, opposite sign, J^6 factor); beta_n also omits 1/2 Taylor factor (-9216) and sigJ.",
+      "flagged": true,
+      "id": "AUD-06",
+      "location": "Lemma 5.3 Eqs. (5.6),(5.9), pp. 36-37 (PNG inspected)",
+      "printed_claim": "d_{q^2}^2 delta_n = +1152 mu q^-9 sigJ sin(4^3 q^-3); beta_n = (mu_n/q_n^9)*1152",
+      "source": "arXiv:2411.02761v1",
+      "status": "FLAGGED",
+      "tolerance": "1e-06"
+    },
+    {
+      "computed_metric": "1",
+      "detail": "Sign typo under radical (twice): exact hyperbolic fixed point for kappa > -1 is (-1 - sqrt(1 + kappa), -1 - sqrt(1 + kappa)); residual at kappa=0.5 is 2*kappa = 1.0.",
+      "flagged": true,
+      "id": "AUD-07",
+      "location": "Sec. 6.2, p. 43 (PNG inspected)",
+      "printed_claim": "Z_{kappa,T} = (-1 - sqrt(1 - kappa), -1 - sqrt(1 - kappa)), lambda = -(1 + sqrt(1 - kappa))",
+      "source": "arXiv:2411.02761v1",
+      "status": "FLAGGED",
+      "tolerance": "1e-12"
+    },
+    {
+      "computed_metric": "2",
+      "detail": "Missing minus sign on both K_eps (-qp + O_6) and pullback (-4/x^3 dx ^ dy).",
+      "flagged": true,
+      "id": "AUD-08",
+      "location": "Appendix B, p. 46 (PNG inspected)",
+      "printed_claim": "K_eps(q,p,t) = qp + O_6(q+p) on (R^2, 4/x^3 dx ^ dy)",
+      "source": "arXiv:2411.02761v1",
+      "status": "FLAGGED",
+      "tolerance": "1e-12"
+    },
+    {
+      "computed_metric": "0",
+      "detail": "Strict concavity inequality verified at (100, 0.3) and full grid in Theorem 4.",
+      "flagged": false,
+      "id": "AUD-09",
+      "location": "Prop. 2 & Prop. 4, pp. 8-9",
+      "printed_claim": "tau_L^d + tau_R^d = (1+tau_L+tau_R)^d implies d > max(log(1+tR/(1+tL))/log(1+(1+tR)/tL), ...)",
+      "source": "arXiv:1007.1474v1",
+      "status": "PASS",
+      "tolerance": "1e-12"
+    },
+    {
+      "computed_metric": "1",
+      "detail": "arXiv v1 posted 5 Nov 2024; journal publication is Commun. Math. Phys. 406, 173 (July 2025), DOI 10.1007/s00220-025-05299-1.",
+      "flagged": true,
+      "id": "AUD-10",
+      "location": "Metadata / DOI 10.1007/s00220-025-05299-1",
+      "printed_claim": "Card lists: Communications in Mathematical Physics, 2024 (arXiv:2411.02761 posted 5 Nov 2024)",
+      "source": "PC-001588 card vs Springer CMP",
+      "status": "FLAGGED",
+      "tolerance": "0"
+    },
+    {
+      "computed_metric": "0",
+      "detail": "Implies window width W_T = 4*alpha^2 = O(T^{-10/3}), tail sum O(T_0^{-7/3}), and zero density O(h^{5/2}) at mu_n.",
+      "flagged": false,
+      "id": "AUD-11",
+      "location": "Prop. 2.6 & Lemma 6.2, pp. 14, 40-43",
+      "printed_claim": "phi_T(kappa) = mu_n + eps_* + alpha^2*kappa with alpha = d_eta y_T = O(T^{-5/3})",
+      "source": "arXiv:2411.02761v1",
+      "status": "PASS",
+      "tolerance": "1e-12"
+    }
+  ],
+  "dps": 80,
+  "manual_reading_only": [
+    {
+      "authors": "Garrido, Martin & Paradela (2024/2025)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "Parabolic saddles and Newhouse domains in Celestial Mechanics (CMP 406:173, 2025; card primary source)",
+      "url": "https://arxiv.org/abs/2411.02761"
+    },
+    {
+      "authors": "Gorodetski (2010/2012)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "On stochastic sea of the standard map (CMP 309:155-192, 2012)",
+      "url": "https://arxiv.org/abs/1007.1474"
+    },
+    {
+      "authors": "De Simoi (2011/2013)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "On cyclicity one elliptic islands of the standard map (JMD 2013)",
+      "url": "https://arxiv.org/abs/1107.3518"
+    },
+    {
+      "authors": "Berger & De Simoi (2014/2016)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "On the Hausdorff dimension of Newhouse phenomena (AHP 17:227-249, 2016)",
+      "url": "https://arxiv.org/abs/1404.2308"
+    },
+    {
+      "authors": "Guardia, Martin & Seara (2012/2016)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "Oscillatory motions for the restricted planar circular three body problem (Invent. Math. 203:417-492, 2016)",
+      "url": "https://arxiv.org/abs/1207.6531"
+    },
+    {
+      "authors": "Guardia, Martin, Paradela & Seara (2022)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "Hyperbolic dynamics and oscillatory motions in the 3 body problem",
+      "url": "https://arxiv.org/abs/2207.14351"
+    },
+    {
+      "authors": "Baldoma, Giralt & Guardia (2023)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "Coorbital homoclinic and chaotic dynamics in the Restricted 3-Body Problem",
+      "url": "https://arxiv.org/abs/2312.13819"
+    },
+    {
+      "authors": "Berger & Turaev (2025)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "On Kolmogorov-typical properties of symplectic dynamics",
+      "url": "https://arxiv.org/abs/2507.11375"
+    },
+    {
+      "authors": "Berger (2025)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "Wild dynamics on manifolds (ICM 2026 survey preprint)",
+      "url": "https://arxiv.org/abs/2510.12929"
+    }
+  ],
+  "summary": {
+    "checked_by_calculation_total": 11,
+    "flagged": 6,
+    "manual_reading_only_count": 9,
+    "passed": 5,
+    "redistributed_pdfs_in_repo": 0
+  }
+}
