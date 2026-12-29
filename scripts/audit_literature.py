@@ -73,26 +73,26 @@ def main() -> None:
         err_01, 1e-12, "Exact symplectic pullback and Kepler core match printed equation."
     ))
 
-    # AUD-02: 2411.02761 Sec. 2.2.1 (p. 10 PNG) q(t) = q/(1 + 3 q^3 t)^{1/3} and limit (-3,5)/sqrt(34)
+    # AUD-02: 2411.02761 Sec. 2.2.1 (pp. 10-11 PNG) q(t) = q/(1 + 3 q^3 t)^{1/3} (p. 10) and limit (-3,5)/sqrt(34) (p. 11)
     q_sol = q0 / (1 + 3 * q0**3 * t) ** sp.Rational(1, 3)
     ode_res = float(abs((sp.diff(q_sol, t) + q_sol**4).subs({q0: sp.Rational(1, 2), t: sp.Rational(7, 10)})))
     checks.append(eval_check(
-        "AUD-02", "arXiv:2411.02761v1", "Sec. 2.2.1, p. 10 (PNG inspected)",
-        "q(t) = q/(1 + 3*q^3*t)^(1/3); lim v/||v|| = (-3,5)/sqrt(34)",
-        ode_res, 1e-12, "Visually confirmed p.10 PNG carries fraction bar & numerator q (txtwrite dropped it); ODE solved exactly."
+        "AUD-02", "arXiv:2411.02761v1", "Sec. 2.2.1, pp. 10-11 (PNG inspected)",
+        "q(t) = q/(1 + 3*q^3*t)^(1/3); A = [[-4,-3],[0,1]]; lim v/||v|| = (-3,5)/sqrt(34)",
+        ode_res, 1e-12, "Visually confirmed p.10 PNG carries fraction bar & numerator q (txtwrite dropped it) and p.11 PNG prints (-3,5)/sqrt(34); ODE solved exactly."
     ))
 
-    # AUD-03: 2411.02761 Lemma 4.5 (p. 33 PNG) G(sigma) = (1/8)(e^s(e^{2s}-1)/(e^{2s}+1)^2 + atan(e^s))
+    # AUD-03: 2411.02761 proof of Lemma 4.5 (p. 33 PNG) G(sigma) = (1/8)(e^s(e^{2s}-1)/(e^{2s}+1)^2 + atan(e^s))
     G_sym = (sp.exp(s) * (sp.exp(2 * s) - 1) / (sp.exp(2 * s) + 1) ** 2 + sp.atan(sp.exp(s))) / 8
     g_res = float(abs((sp.diff(G_sym, s) - 1 / (sp.exp(s) + sp.exp(-s)) ** 3).subs(s, sp.Rational(3, 5)).evalf(40)))
     checks.append(eval_check(
-        "AUD-03", "arXiv:2411.02761v1", "Lemma 4.5, p. 33 (PNG inspected)",
+        "AUD-03", "arXiv:2411.02761v1", "proof of Lemma 4.5, p. 33 (PNG inspected)",
         "G(sigma) = (1/8)(e^s(e^{2s}-1)/(e^{2s}+1)^2 + atan(e^s)); G(+oo)=pi/16",
         g_res, 1e-30, "Visually confirmed outer 1/8 wraps both terms on p.33 PNG; derivative and pi/16 limit exact."
     ))
 
     # AUD-04: 2411.02761 Prop. 2.4 Eqs. (2.15)/(2.17) (p. 13 PNG) vs p. 34 expansion!
-    # Off-diagonal test point xi = 0.12, eta = 0.08
+    # Off-diagonal test point xi = 0.45, eta = 0.30
     c_fn = (eta / xi) ** sp.Rational(3, 2) + (xi / eta) ** sp.Rational(3, 2)
     x_asym = (sp.pi / (16 * T)) ** sp.Rational(2, 3) / eta * (1 - sp.Rational(2, 9) / (T * (xi * eta) ** sp.Rational(3, 2)) * c_fn)
     dx_exact = sp.diff(x_asym, xi)

@@ -229,6 +229,15 @@ def main() -> None:
     out = {
         "theorem": "T2",
         "dps": DPS,
+        "prior_art_attribution": {
+            "novelty_status": "correction_and_new_bounds",
+            "prior_art": "arXiv:2411.02761v1 Lemma 5.1 Eq. (5.1) p. 34, Lemma 5.3 pp. 36-37 Eqs. (5.5)-(5.9), Prop. 2.6 p. 14 Remark 7, Lemma 6.1 p. 39, Lemma 6.2 pp. 40-43 (AUD-05, AUD-06, AUD-11)",
+            "new_additions": [
+                "corrected Lemma 5.3 second derivative -18432*J^6*mu*sigJ*q^-9*sin and half-Taylor beta_n=-9216",
+                "identified odd-quadrant contradiction and mixed 4 vs 4^3 in Eq. (5.7)",
+                "single-tangency window width/spacing/packing bounds, Hurwitz-zeta tail sandwich, O(h^(5/2)) relative density, dim_B=3/5, s_c=3/10, Moran toy dimensions, and non-overlapping double-sum exponent 35/6",
+            ],
+        },
         "lemma_5_3_audit": {
             "phase_exact": "(4*J/q)^3 = 64*J^3/q^3",
             "dM_sin_coeff": "-mu*sigJ/(2*q^2)",

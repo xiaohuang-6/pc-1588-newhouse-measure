@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""30 adversarial tamper & invariant-rejection tests for PC-1588."""
+"""32 adversarial tamper, attribution-regression & invariant-rejection tests for PC-1588."""
 from __future__ import annotations
 
 import json
@@ -18,10 +18,14 @@ from guard import require_unoptimized
 PY = sys.executable
 
 
-def must_fail(cmd: list[str], env=None, desc: str = "") -> None:
+def must_fail(cmd: list[str], env=None, desc: str = "", expected_rc: int | None = None) -> None:
     proc = subprocess.run(cmd, cwd=str(ROOT), env=env, capture_output=True, text=True)
     if proc.returncode == 0:
         raise AssertionError(f"TAMPER TEST FAILED (unexpectedly passed): {desc}")
+    if expected_rc is not None and proc.returncode != expected_rc:
+        raise AssertionError(
+            f"TAMPER TEST FAILED (expected rc={expected_rc}, got {proc.returncode}): {desc}"
+        )
 
 
 def must_raise(fn, desc: str = "") -> None:
@@ -41,14 +45,14 @@ def main() -> None:
         passed += 1
         print(f"  [REJECTED {passed:02d}] {name}")
 
-    # 1-2: Refuse python -O and PYTHONOPTIMIZE=1
-    must_fail([PY, "-O", "scripts/prove_theorem_1.py"], desc="python -O")
-    ok("python3 -O refused on T1")
+    # 1-3: Refuse python -O, PYTHONOPTIMIZE=1, and python -OO with exit code 2
+    must_fail([PY, "-O", "scripts/prove_theorem_1.py"], desc="python -O", expected_rc=2)
+    ok("python3 -O refused on T1 (exit 2)")
     env_opt = dict(os.environ, PYTHONOPTIMIZE="1")
-    must_fail([PY, "scripts/prove_theorem_3.py"], env=env_opt, desc="PYTHONOPTIMIZE=1")
-    ok("PYTHONOPTIMIZE=1 refused on T3")
-    must_fail([PY, "-OO", "scripts/verify_manifest.py"], desc="python -OO manifest")
-    ok("python3 -OO refused on manifest")
+    must_fail([PY, "scripts/prove_theorem_3.py"], env=env_opt, desc="PYTHONOPTIMIZE=1", expected_rc=2)
+    ok("PYTHONOPTIMIZE=1 refused on T3 (exit 2)")
+    must_fail([PY, "-OO", "scripts/verify_manifest.py"], desc="python -OO manifest", expected_rc=2)
+    ok("python3 -OO refused on manifest (exit 2)")
 
     # 4-8: Mathematical identity rejections (T1)
     import flint
@@ -172,7 +176,49 @@ def main() -> None:
     must_raise(lambda: _assert_false(abs(flint.arb(t3["period1"]["twistless_zeros"][0]["kappa_twist"]["mid"]) - flint.arb("0.5")) < flint.arb("1e-6")), "wrong twistless kappa 0.5")
     ok("T3 wrong twistless parameter (0.5 vs 9/16 = 0.5625) rejected")
 
-    print(f"TAMPER SUITE PASS: {passed}/30 adversarial tests rejected (0 false accepts)")
+    # 31: Regression check — T1 prior_art_attribution JSON metadata (Revision 1, AUD-02/03/04)
+    def verify_t1_attribution(pa: dict) -> None:
+        ll = pa["lambda_lemma_failure"]
+        gt = pa["shilnikov_transit_G"]
+        od = pa["off_diagonal_partials"]
+        if ll["novelty_status"] != "reproduced_and_verified":
+            raise ValueError("lambda_lemma_failure must be reproduced_and_verified")
+        for tok in ("arXiv:2411.02761v1", "Sec. 2.2.1", "pp. 10-11", "AUD-02"):
+            if tok not in ll["prior_art"]:
+                raise ValueError(f"missing {tok} in lambda_lemma_failure.prior_art")
+        if gt["novelty_status"] != "reproduced_and_verified":
+            raise ValueError("shilnikov_transit_G must be reproduced_and_verified")
+        for tok in ("arXiv:2411.02761v1", "proof of Lemma 4.5", "p. 33", "AUD-03"):
+            if tok not in gt["prior_art"]:
+                raise ValueError(f"missing {tok} in shilnikov_transit_G.prior_art")
+        if od["novelty_status"] != "new_correction" or "AUD-04" not in od["prior_art"]:
+            raise ValueError("off_diagonal_partials must be new_correction referencing AUD-04")
+
+    t1 = json.loads((ROOT / "data" / "results_t1.json").read_text())
+    verify_t1_attribution(t1["prior_art_attribution"])
+    bad_pa_ll = json.loads(json.dumps(t1["prior_art_attribution"]))
+    bad_pa_ll["lambda_lemma_failure"]["novelty_status"] = "new_result"
+    must_raise(lambda: verify_t1_attribution(bad_pa_ll), "overclaimed lambda_lemma_failure")
+    bad_pa_gt = json.loads(json.dumps(t1["prior_art_attribution"]))
+    bad_pa_gt["shilnikov_transit_G"]["novelty_status"] = "new_result"
+    must_raise(lambda: verify_t1_attribution(bad_pa_gt), "overclaimed shilnikov_transit_G")
+    ok("T1 JSON prior_art_attribution rejects overclaiming AUD-02/AUD-03 items as new")
+
+    # 32: Regression check — proof.md and README.md carry explicit Sec. 2.2.1 & Lemma 4.5 attribution
+    def verify_doc_attribution(txt: str, label: str) -> None:
+        for tok in ("2411.02761", "2.2.1", "proof of Lemma 4.5", "AUD-02", "AUD-03", "AUD-04"):
+            if tok not in txt:
+                raise ValueError(f"{label} missing attribution marker {tok!r}")
+
+    proof_txt = (ROOT / "proof.md").read_text(encoding="utf-8")
+    readme_txt = (ROOT / "README.md").read_text(encoding="utf-8")
+    verify_doc_attribution(proof_txt, "proof.md")
+    verify_doc_attribution(readme_txt, "README.md")
+    must_raise(lambda: verify_doc_attribution(proof_txt.replace("proof of Lemma 4.5", "section"), "stripped"), "stripped Lemma 4.5")
+    must_raise(lambda: verify_doc_attribution(readme_txt.replace("2.2.1", "X.Y.Z"), "stripped"), "stripped 2.2.1")
+    ok("proof.md & README.md reject stripped Sec. 2.2.1 / proof of Lemma 4.5 attributions")
+
+    print(f"TAMPER SUITE PASS: {passed}/32 adversarial tests rejected (0 false accepts)")
 
 
 def _assert_false(cond: bool) -> None:

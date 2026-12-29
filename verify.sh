@@ -4,7 +4,7 @@ set -euo pipefail
 # Refuse optimized Python execution
 if [[ "${PYTHONOPTIMIZE:-}" != "" && "${PYTHONOPTIMIZE:-}" != "0" ]]; then
   echo "ERROR: Refusing PYTHONOPTIMIZE=${PYTHONOPTIMIZE}" >&2
-  exit 1
+  exit 2
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

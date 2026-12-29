@@ -390,6 +390,14 @@ def main() -> None:
     out = {
         "theorem": "T5",
         "dps": DPS,
+        "prior_art_attribution": {
+            "novelty_status": "new_numerical_realization",
+            "prior_art": "Renormalization composition and Lemma 6.1/6.2 setup from arXiv:2411.02761v1 Sec. 6 (Eq. 6.1, Lemma 6.1, Lemma 6.2, Eq. 6.8, pp. 39-43), corrected with Theorem 1 gamma=(a_tilde/a)^3 (AUD-04) and Eq. (6.8) Q->P note (AUD-07)",
+            "new_additions": [
+                "exact 80-dps Newton-inverted Shilnikov-plus-fold model across T=10..2560",
+                "measured scaling slopes, exact 1:4 tangency pin, rescaled twist convergence to H_kappa, and T=10..39 disjointness check",
+            ],
+        },
         "model_params": {
             "a": arb_str(A_PT, 10),
             "a_tilde": arb_str(AT_PT, 10),

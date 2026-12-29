@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Theorem 1: McGehee symplectic reduction, parabolic normal form,
-failure of the classical Lambda lemma, and exact Shilnikov transit asymptotics.
+"""Theorem 1: Verification of McGehee reduction, Lambda-lemma failure, and
+Shilnikov transit integral G(sigma) from arXiv:2411.02761v1 (Sec. 2.2.1,
+Lemma 2.2, proof of Lemma 4.5), plus new Sitnikov sign/O_6 checks and
+corrected off-diagonal Shilnikov partial derivatives (Prop. 2.4 Eqs. 2.15, 2.17).
 
 All symbolic identities verified via SymPy 1.14; numerical enclosures certified
 at 80 decimal digits via python-flint Arb.
@@ -89,7 +91,9 @@ def main() -> None:
     det_J_sit = sp.simplify(J_sit.det())
     check(sp.simplify(det_J_sit + 4 / x**3) == 0, f"Sitnikov pullback mismatch: {det_J_sit}")
 
-    # 2. Section 2.2.1: Exact failure of the classical Lambda lemma
+    # 2. arXiv:2411.02761v1 Sec. 2.2.1 (pp. 10-11, Eq. 2.6; AUD-02):
+    #    Prior art prints A, q(t), ds/dt = q^3(t), and limit (-3,5)/sqrt(34).
+    #    New here: SymPy verification, explicit v(s), s(t), Arb angle & table.
     t, q0, s = sp.symbols("t q0 s", positive=True)
     # Vector field from K = -q*p: dq/dt = (q+p)^3 dK/dp = -(q+p)^3 q, dp/dt = (q+p)^3 p
     f_q = -(q + p) ** 3 * q
@@ -149,7 +153,9 @@ def main() -> None:
                     [sp.diff(Py, x), sp.diff(Py, y)]]).subs({x: 0, y: 0})
     check(DP == sp.eye(2), f"DP(0,0) != I_2: {DP}")
 
-    # 3. Lemma 4.5: Exact Shilnikov transit integral G(sigma) = int_{-oo}^sigma (e^u+e^{-u})^{-3} du
+    # 3. arXiv:2411.02761v1 proof of Lemma 4.5 (p. 33, Eqs. 4.13-4.14; AUD-03):
+    #    Prior art prints closed-form G(sigma), G(+oo)=pi/16, and e^{-/+3 sigma} tails.
+    #    New here: SymPy proof, e^{-/+5,7 sigma} tails, and 80-dps quadrature check.
     u, sig = sp.symbols("u sig", real=True)
     integrand = 1 / (sp.exp(u) + sp.exp(-u)) ** 3
     G_sym = (sp.exp(sig) * (sp.exp(2 * sig) - 1) / (sp.exp(2 * sig) + 1) ** 2 + sp.atan(sp.exp(sig))) / 8
@@ -277,6 +283,81 @@ def main() -> None:
     out = {
         "theorem": "T1",
         "dps": DPS,
+        "prior_art_attribution": {
+            "mcgehee_reduction": {
+                "novelty_status": "reproduced_and_extended",
+                "prior_art": "arXiv:2411.02761v1 Lemma 2.2, p. 9, Eqs. (2.2)-(2.3); Eq. (1.3) (AUD-01)",
+                "prior_art_items": [
+                    "R_{pi/4} + McGehee map r=2/x^2",
+                    "pullback -2^(7/2)/(q+p)^3 dq ^ dp",
+                    "Kepler core -qp + O_4(q,p)",
+                    "DP_mu(0,0) = I_2",
+                ],
+                "new_additions": [
+                    "explicit SymPy verification of centrifugal term J^2(q+p)^4/32",
+                    "explicit center-of-mass dipole cancellation",
+                    "explicit order-6 quadrupole mu(1-mu)(3 cos^2(phi)-1)/(2 r^3)",
+                ],
+            },
+            "sitnikov_check": {
+                "novelty_status": "correction_and_extension",
+                "prior_art": "arXiv:2411.02761v1 Appendix B, p. 46 (AUD-08)",
+                "prior_art_items": [
+                    "Sitnikov McGehee compactification z=2/x^2 and rotated Hamiltonian form",
+                ],
+                "new_additions": [
+                    "corrected missing minus sign in pullback -4/x^3 dx ^ dy",
+                    "corrected missing minus sign in leading term -qp",
+                    "verified O_4 vanishes and computed exact O_6 coeff (q+p)^6 rho_t^2 / 128",
+                ],
+            },
+            "lambda_lemma_failure": {
+                "novelty_status": "reproduced_and_verified",
+                "prior_art": "arXiv:2411.02761v1 Sec. 2.2.1, pp. 10-11, Eq. (2.6) (AUD-02)",
+                "prior_art_items": [
+                    "variational matrix A = [[-4,-3],[0,1]]",
+                    "exact flow q(t) = q/(1 + 3*q^3*t)^(1/3)",
+                    "reparametrization ds/dt = q^3(t)",
+                    "limiting unit vector (-3,5)/sqrt(34) (failure of classical Lambda lemma)",
+                ],
+                "new_additions": [
+                    "SymPy verification of variational ODE and trajectory",
+                    "explicit closed-form v(s) = (-3/5 (e^s - e^{-4s}), e^s)^T and spectrum {-4,1}",
+                    "explicit time s(t) = (1/3) ln(1 + 3*q0^3*t)",
+                    "80-dps Arb enclosure of angle arctan(3/5) to W^u_loc and finite-s evolution table",
+                    "independent ISO C++17 RK4 cross-check",
+                ],
+            },
+            "shilnikov_transit_G": {
+                "novelty_status": "reproduced_and_verified",
+                "prior_art": "arXiv:2411.02761v1 proof of Lemma 4.5, p. 33, Eqs. (4.13)-(4.14) (AUD-03)",
+                "prior_art_items": [
+                    "closed-form G(sigma) = (1/8)(e^sigma(e^{2sigma}-1)/(e^{2sigma}+1)^2 + atan(e^sigma))",
+                    "limits G(-inf)=0 and G(+inf)=pi/16",
+                    "leading tail terms -/+ (1/3) e^{-/+ 3*sigma} with O(e^{-/+ 5*sigma}) remainder",
+                    "transit integral I(xi,eta,s_*) and c(xi,eta) = (eta/xi)^(3/2) + (xi/eta)^(3/2)",
+                ],
+                "new_additions": [
+                    "SymPy derivative and limit verification of G(sigma)",
+                    "explicit higher-order tail coefficients +/- (3/5) e^{-/+ 5*sigma} and -/+ (6/7) e^{-/+ 7*sigma}",
+                    "80-dps mpmath.quad cross-check (max abs diff 4.617e-71)",
+                    "independent ISO C++17 Gauss-Legendre cross-check",
+                ],
+            },
+            "off_diagonal_partials": {
+                "novelty_status": "new_correction",
+                "prior_art": "arXiv:2411.02761v1 Prop. 2.4 Eqs. (2.15),(2.17), p. 13 (prints (xi*eta)^(-5/2)); Lemma 4.5 Eq. (4.11), p. 32 & proof of Prop. 2.4, p. 34 (AUD-04)",
+                "prior_art_items": [
+                    "asymptotic transit expansion of x_T and y_T with -2*c(xi,eta)/(9*T*(xi*eta)^(3/2))",
+                ],
+                "new_additions": [
+                    "corrected leading off-diagonal partials xi^-4*eta^-1 and xi^-1*eta^-4",
+                    "exact discrepancy ratio (eta/xi)^(3/2) vs printed Eqs. (2.15),(2.17)",
+                    "80-dps Arb root-inversion & central-difference test at (0.45, 0.30, 1e6)",
+                    "off-diagonal cancellation identity gamma = (a_tilde/a)^3 and -c*d*gamma = 1",
+                ],
+            },
+        },
         "mcgehee_reduction": {
             "symplectic_pullback_coeff": "-2^(7/2) / (q+p)^3",
             "kepler_core": "-q*p",

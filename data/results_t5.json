@@ -221,5 +221,13 @@
     "neg_c_d_gamma_exact": "1.000000000000000000000000",
     "omega1_Henon_k20": "-0.6460647291443806224424556"
   },
+  "prior_art_attribution": {
+    "new_additions": [
+      "exact 80-dps Newton-inverted Shilnikov-plus-fold model across T=10..2560",
+      "measured scaling slopes, exact 1:4 tangency pin, rescaled twist convergence to H_kappa, and T=10..39 disjointness check"
+    ],
+    "novelty_status": "new_numerical_realization",
+    "prior_art": "Renormalization composition and Lemma 6.1/6.2 setup from arXiv:2411.02761v1 Sec. 6 (Eq. 6.1, Lemma 6.1, Lemma 6.2, Eq. 6.8, pp. 39-43), corrected with Theorem 1 gamma=(a_tilde/a)^3 (AUD-04) and Eq. (6.8) Q->P note (AUD-07)"
+  },
   "theorem": "T5"
 }

@@ -26,3 +26,9 @@ Chronological record of mathematical derivations, independent checks, bugs caugh
 
 ## 3. Final Verification Gate
 - Clean-clone double-run determinism gate (`./verify.sh` x2, `30/30` tamper tests, `manifest.json`, `check_docs.py`, `PYC_COUNT=0`, `LEAK_HITS=0`) runs against the pinned public commit immediately after push.
+
+## 4. Revision 1 (`pc-intake:revision-1`, Prior-Art Attribution)
+- Reviewer requested explicit attribution in Theorem 1 (`proof.md`), `README.md`, and the issue Claim separating what `arXiv:2411.02761v1` already prints (`AUD-02` Sec. 2.2.1 and `AUD-03` proof of Lemma 4.5) from what is newly added/corrected (such as the corrected off-diagonal partials in `AUD-04`).
+- Re-verified rendered PNGs of `arXiv:2411.02761v1` pp. 9, 10, 11, 13, 14, 32, 33, 34, 36, 37, 43, and 46 (noting p. 10 prints $q(t)$ and $A$, while p. 11 prints the limit vector $(-3,5)/\sqrt{34}$; p. 32 prints Eq. (4.11); p. 33 prints the closed form of $G(\sigma)$ and Eqs. (4.13)–(4.14); p. 34 prints the $x_T, y_T$ asymptotic expansion).
+- Updated `proof.md`, `README.md`, `scripts/prove_theorem_1.py`–`prove_theorem_5.py` (structured `prior_art_attribution` / `novelty_status` JSON metadata), and `scripts/audit_literature.py` (`AUD-02` location `Sec. 2.2.1, pp. 10-11`, `AUD-03` location `proof of Lemma 4.5, p. 33`; also aligned the stale `AUD-04` comment coordinates to `(0.45, 0.30)`).
+- Updated `scripts/guard.py` and `verify.sh` so `-O`, `-OO`, and `PYTHONOPTIMIZE != 0` exit strictly with code `2`, and expanded `tests/test_tamper.py` from `30` to `32` tests (exit-2 assertions plus prior-art attribution regression tests on `results_t1.json`, `proof.md`, and `README.md`).

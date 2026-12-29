@@ -16,12 +16,13 @@ mpmath.mp.dps = DPS
 
 
 def require_unoptimized() -> None:
-    """Refuse execution under python -O / -OO / PYTHONOPTIMIZE."""
+    """Refuse execution under python -O / -OO / PYTHONOPTIMIZE (exit code 2)."""
     env_opt = os.environ.get("PYTHONOPTIMIZE", "")
     if (not __debug__) or sys.flags.optimize > 0 or (env_opt not in ("", "0")):
-        raise RuntimeError(
-            "Refusing optimized Python execution (-O / -OO / PYTHONOPTIMIZE != 0)."
+        sys.stderr.write(
+            "ERROR: Refusing optimized Python execution (-O / -OO / PYTHONOPTIMIZE != 0).\n"
         )
+        sys.exit(2)
 
 
 def check(cond: bool, msg: str) -> None:

@@ -244,6 +244,15 @@ def main() -> None:
     out = {
         "theorem": "T4",
         "dps": DPS,
+        "prior_art_attribution": {
+            "novelty_status": "verified_prior_art_and_new_witnesses",
+            "prior_art": "arXiv:1007.1474v1 (Gorodetski 2012, CMP 309:155-192) Props. 2 & 4, Remarks 1 & 2 (pp. 8-9), and Eq. (37) Henon scaling (AUD-09); theorem set S_GMP from arXiv:2411.02761v1 Thm 1.3",
+            "new_additions": [
+                "120-dps internal interval-Newton certified roots across 9-point grid (residuals <= 6.653e-81)",
+                "quantitative Henon-regime 2d deficit evaluation (with C_0=1 in Eq. 37)",
+                "explicit Pi_2^0 classification of S_GMP and 6 constructive SVC+G_0 measure witnesses spanning [0,1]",
+            ],
+        },
         "gorodetski_thickness": {
             "defining_equation": "tau_L^d + tau_R^d = (1 + tau_L + tau_R)^d",
             "symmetric_npt_reduction_exact": True,
