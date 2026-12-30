@@ -6,16 +6,16 @@
       "sha256": "11088d9126ddffb56d805346a4323cd49dd39a1f060d63fd1747d1a8a9634551"
     },
     "README.md": {
-      "bytes": 10621,
-      "sha256": "24b1256a93cf8975df14a9b0c0b5dfc1b1a69b395951568aa53ce89caa3bbdfa"
+      "bytes": 11175,
+      "sha256": "0c791c4f8b560a0393bd4708305e862597a1aa8b838a4f5aaea4e43015a96084"
     },
     "cpp/crosscheck.cpp": {
       "bytes": 18126,
       "sha256": "16437388b7c71a523ecf1ee812a6befb4fb2ca66a433f38329b69a145278f657"
     },
     "data/audit_report.json": {
-      "bytes": 8190,
-      "sha256": "c2efc21a8e83b7c11760036d5ca17c6c2231bf0851b5cc85b33ab3920e6e763e"
+      "bytes": 9247,
+      "sha256": "ba17bcdc8a16dfa70816b61b0efe4c1741d4dea19951ee0cfc8b3d2dff99efb1"
     },
     "data/cpp_crosscheck.json": {
       "bytes": 1063,
@@ -26,32 +26,32 @@
       "sha256": "bf6c5c5faa4294b0c53e96cb8d37c2d2e5f784224712000ed7ed789bd8ad4eb3"
     },
     "data/results_t2.json": {
-      "bytes": 6859,
-      "sha256": "4bbab626be8a0a8cc3bc4620612bec22af6b772919397ce1df3f8c05890a2bc7"
+      "bytes": 11052,
+      "sha256": "cca2ac14273d3948805c433327d3ee1b7cddb294ef484641eeedc7aaea06e9a7"
     },
     "data/results_t3.json": {
-      "bytes": 5578,
-      "sha256": "ac87ab84f39e0c362ac51f4cb320227b1750c2d48e106e7c483cd962d02a999f"
+      "bytes": 6855,
+      "sha256": "c639f9ce6d7381cb8c4a7fd083b27684db57ab77bfabe868e68c73b14f1db7e9"
     },
     "data/results_t4.json": {
       "bytes": 10986,
       "sha256": "46d0ba32ca6d26c6d5f8dbc69ca151b269f6d1e0f1f6fbf28e271899abf288fd"
     },
     "data/results_t5.json": {
-      "bytes": 8872,
-      "sha256": "42ab0be00eefd3f3039a75543fdfc504bd7b42975b5c1ab4b15167b1ef80a137"
+      "bytes": 11504,
+      "sha256": "12a50e60d75ff5013dedf90f06574ddc6eede71d634ed16f6275962eb80e8224"
     },
     "log.md": {
-      "bytes": 9148,
-      "sha256": "5187db1d584053a6fa9dc5dc0d31e2ff47ca6f34a37e473e47cc89062b973a61"
+      "bytes": 11659,
+      "sha256": "f2893d32c418a974c85ecea942018142266c5a3fad21847451dbd82511c7b14c"
     },
     "proof.md": {
-      "bytes": 30867,
-      "sha256": "dae9a54ab7d70f9fa709eb4ff7cc5371c790487cda96ba0a4c16556da220d898"
+      "bytes": 37926,
+      "sha256": "9660cfa1093bcf77342c75aed0d946181f92f5e6350ce2449e3988e716d0ac8f"
     },
     "scripts/audit_literature.py": {
-      "bytes": 13157,
-      "sha256": "d3823afad08f8a11f181f5492685c2a469b4c4bdd1038d2ae6f4b4af440fcf97"
+      "bytes": 14852,
+      "sha256": "bdaa85d8d031abee62cb7adac9b5208a86bd6def8ffdcd1e106fd9d537204364"
     },
     "scripts/check_docs.py": {
       "bytes": 4741,
@@ -70,28 +70,28 @@
       "sha256": "92589f4f7bc96877fe5e96863aaa4382b14a05316810164d84cdf841fc8edeab"
     },
     "scripts/prove_theorem_2.py": {
-      "bytes": 14851,
-      "sha256": "6d2045a359ad751260635d1173aa7bb9f6839d835450673f9956c634e9f1969c"
+      "bytes": 23411,
+      "sha256": "c97416756d921a16577495542cb54b5191684787002151759f79562ff98586a9"
     },
     "scripts/prove_theorem_3.py": {
-      "bytes": 33061,
-      "sha256": "bae3344e8f1df5871f5813aa83475b071601343e14f4125e598b684fc03caa3e"
+      "bytes": 36226,
+      "sha256": "22dfffd86f6c6ca65f951215a562765c507fb629f2be3db97234aed4d3ff8242"
     },
     "scripts/prove_theorem_4.py": {
       "bytes": 13990,
       "sha256": "c85ef5a8378ba3c03e6ea991dbf5dc6327e2ded3ce39558aedc1b7dafc4a07b4"
     },
     "scripts/prove_theorem_5.py": {
-      "bytes": 22335,
-      "sha256": "a62a981f2632bb5542f00abe27288159c9557a343097f95fc5c152fd3c5a7551"
+      "bytes": 26429,
+      "sha256": "caf2ec41b27946af39055153913a2a52dc3ad977e0cc513c5a66c0211eeda9ea"
     },
     "scripts/verify_manifest.py": {
       "bytes": 2737,
       "sha256": "10b08dd1579c3ba52dc5a6bd7b29d5772a084f073c5dafe16db132d1618c6066"
     },
     "tests/test_tamper.py": {
-      "bytes": 13421,
-      "sha256": "7d8524633370ef82c124378b1609c80804b24e302a2d061782989e66d6cac3e0"
+      "bytes": 17875,
+      "sha256": "824d2129b032009385c70ddbabcac3907ba55662949804aa45b9bf92f2ed1b6f"
     },
     "trace/events.jsonl": {
       "bytes": 251344,

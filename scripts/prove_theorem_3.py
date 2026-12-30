@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Theorem 3: Exact Birkhoff normal form, order-4 resonance exclusions,
-first Birkhoff twist coefficient omega_1(kappa), and twistless zeroes of the
-limiting conservative Henon map H_kappa(Q, P) = (P, kappa - Q - P^2).
+"""Theorem 3: Verification of the known period-1 Birkhoff twist, twistless value
+kappa = 9/16, and resulting elliptic measure of the limiting conservative Henon map
+H_kappa(Q, P) = (P, kappa - Q - P^2), plus auxiliary checks and period-2 bubble.
 
-Includes period-1 elliptic window (-1, 3), period-2 elliptic bubble (3, 4),
-80-dps Arb certified root isolation of all twistless zeroes, direct orbital
-phase-advance numerical check, and O(T^{-2/3}) perturbation persistence bounds.
+PRIOR ART (Revision 2 — novelty withdrawn for period-1 twist, kappa = 9/16, and measure):
+Dullin, Meiss, and Sterling, "Generic twistless bifurcations",
+arXiv:chao-dyn/9901025v1 (22 Jan 1999), Sec. 3.1, pp. 17-18, treat the conjugate map
+(x, y) -> (y - k + x^2, -x) (via phi(x, y) = (y, -x)), obtain the exact twist formula
+tau_0 = omega_1 / pi and unique twistless zero k = 9/16, and credit J. K. Moser,
+"On quadratic symplectic mappings", Math. Z. 216, 417-430 (1994) [Mos94].
 """
 from __future__ import annotations
 
@@ -425,6 +428,25 @@ def main() -> None:
     fp_res_printed = sp.simplify((kap - 2 * (-1 - sp.sqrt(1 - kap)) - (-1 - sp.sqrt(1 - kap)) ** 2))
     check(sp.simplify(fp_res_printed - 2 * kap) == 0, f"Printed Z_k residual unexpected: {fp_res_printed}")
 
+    # 1b. Verify exact equivalence with Dullin, Meiss & Sterling, arXiv:chao-dyn/9901025v1 Sec. 3.1 (pp. 17-18)
+    # DMS map: F_DMS(x, y) = (y - k + x^2, -x), conjugated by area-preserving rotation phi(x, y) = (y, -x)
+    x_d, y_d = sp.symbols("x_d y_d", real=True)
+    dms_x, dms_y = y_d - kap + x_d**2, -x_d
+    phi_dms = (dms_y, -dms_x)
+    h_of_phi = (HQ.subs({Q: y_d, P: -x_d}), HP.subs({Q: y_d, P: -x_d}))
+    check(sp.simplify(phi_dms[0] - h_of_phi[0]) == 0 and sp.simplify(phi_dms[1] - h_of_phi[1]) == 0,
+          "DMS conjugacy phi(F_DMS) == H_kappa(phi) failed!")
+    # DMS twist formula: tau_0 = (1/(2^6 * pi)) * (3*t^2 - 5)*(1 + t^2)^3 / (t^4*(3 - t^2)), t = tan(pi*omega) = tan(theta/2)
+    t2_d = (1 - c) / (1 + c)
+    tau0_dms = sp.cancel((3 * t2_d - 5) * (1 + t2_d) ** 3 / (64 * sp.pi * t2_d**2 * (3 - t2_d)))
+    om_cl_c = -(4 * c + 1) / (8 * (1 - c**2) * (1 - c) * (1 + 2 * c))
+    dms_ratio = sp.simplify(tau0_dms / om_cl_c)
+    check(sp.simplify(dms_ratio - 1 / sp.pi) == 0, f"DMS tau_0 / omega_1 != 1/pi: {dms_ratio}")
+    # Confirm DMS twistless root t = sqrt(5/3) <=> cos(theta) = -1/4 <=> kappa = 9/16
+    c_dms_root = sp.simplify((1 - sp.Rational(5, 3)) / (1 + sp.Rational(5, 3)))
+    check(c_dms_root == sp.Rational(-1, 4), f"DMS t=sqrt(5/3) => c={c_dms_root}")
+    check(sp.simplify(c_dms_root**2 - 2 * c_dms_root - sp.Rational(9, 16)) == 0, "DMS k=9/16 check")
+
     # Order-4 strong resonances for period-1 branch: kap = cos(th)^2 - 2*cos(th)
     def kap_of_c(cv):
         return cv * cv - 2 * cv
@@ -604,16 +626,38 @@ def main() -> None:
         "theorem": "T3",
         "dps": DPS,
         "prior_art_attribution": {
-            "novelty_status": "new_result_with_minor_erratum_note",
-            "prior_art": "Limiting conservative Henon map H_kappa(Q,P)=(P,kappa-Q-P^2) from arXiv:2411.02761v1 Prop. 2.6 Eq. (2.18), p. 14; hyperbolic fixed point Z_{kappa,T} sign typo in Sec. 6.2, p. 43 (AUD-07)",
-            "new_additions": [
-                "exact period-1 Birkhoff twist omega_1(theta)=-(4c+1)/(8*s^2*(1-c)*(1+2c))",
-                "Sturm-certified unique twistless zero kappa=9/16 (omega_1'(9/16)=128/375)",
-                "generic-elliptic Lebesgue measure 4 in [-1,3] and 3 in [-2,2]",
-                "period-2 elliptic bubble (3,4) and Arb-isolated twistless zero near 3.6",
+            "novelty_status": "reproduced_and_verified_plus_auxiliary_checks",
+            "period1_twist_and_measure": {
+                "novelty_status": "reproduced_and_verified_not_claimed_new",
+                "prior_art": "Dullin, Meiss & Sterling, arXiv:chao-dyn/9901025v1 (22 Jan 1999), Sec. 3.1, pp. 17-18 (AUD-12), crediting J. K. Moser, Math. Z. 216, 417-430 (1994) [Mos94] (canonical scaling factor -1/2); limiting map H_kappa(Q,P)=(P,kappa-Q-P^2) also in arXiv:2411.02761v1 Prop. 2.6 Eq. (2.18), p. 14",
+                "withdrawn_claims": [
+                    "period-1 first Birkhoff twist formula omega_1(theta) = -(4c+1)/(8*s^2*(1-c)*(1+2c))",
+                    "unique period-1 twistless value kappa = 9/16 (c = -1/4)",
+                    "resulting generic-elliptic Lebesgue measure 4 in [-1,3] (100%) and 3 in [-2,2] (75%)",
+                ],
+            },
+            "hyperbolic_fp_typo_note": {
+                "novelty_status": "erratum_note",
+                "prior_art": "arXiv:2411.02761v1 Sec. 6.2, p. 43 (AUD-07): prints 1-kappa instead of 1+kappa twice",
+            },
+            "auxiliary_checks": [
+                "machine-verified SymPy Q(lambda) check, DMS conjugacy phi(x,y)=(y,-x), and tau_0 = omega_1/pi (AUD-12)",
+                "explicit transverse derivative omega_1'(9/16) = 128/375 and Sturm root count 1 on (-1,1)",
+                "80-dps Arb 3-jet cross-check and independent 100k-iterate C++17 orbital phase-advance check",
+                "period-2 elliptic bubble (3,4) and Arb-isolated twistless zero near 3.6 (not treated in arXiv:chao-dyn/9901025v1 Sec. 3.1)",
             ],
         },
         "period1": {
+            "dms_equivalence_check": {
+                "reference": "arXiv:chao-dyn/9901025v1 Sec. 3.1, pp. 17-18; Moser (1994) Math. Z. 216, 417-430",
+                "conjugacy": "phi(x, y) = (y, -x) intertwines (y - k + x^2, -x) with H_kappa(Q, P) = (P, kappa - Q - P^2)",
+                "conjugacy_exact_zero": True,
+                "tau0_over_omega1": "1/pi",
+                "t_root_sq": "5/3",
+                "c_from_t_root": "-1/4",
+                "kappa_from_t_root": "9/16",
+                "novelty_withdrawn": True,
+            },
             "P_plus": "-1 + sqrt(1 + kappa)",
             "P_minus": "-1 - sqrt(1 + kappa)",
             "printed_Z_kappa_typo_residual": "2*kappa",

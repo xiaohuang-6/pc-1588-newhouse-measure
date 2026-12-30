@@ -113,7 +113,7 @@
     },
     {
       "computed_metric": "0",
-      "detail": "Implies window width W_T = 4*alpha^2 = O(T^{-10/3}), tail sum O(T_0^{-7/3}), and zero density O(h^{5/2}) at mu_n.",
+      "detail": "Unconditionally implies window width W_T = 4*alpha^2 = O(T^{-10/3}) and tail sum O(T_0^{-7/3}); density is O(h^{5/2}) when c_0 != 0 (Case 1) or O(h^{3/4}) when c_0 = 0, c_2 != 0 (Case 2).",
       "flagged": false,
       "id": "AUD-11",
       "location": "Prop. 2.6 & Lemma 6.2, pp. 14, 40-43",
@@ -121,6 +121,17 @@
       "source": "arXiv:2411.02761v1",
       "status": "PASS",
       "tolerance": "1e-12"
+    },
+    {
+      "computed_metric": "0",
+      "detail": "PNG confirms exact map (conjugate to H_kappa via phi(x,y)=(y,-x)), tau_0 = omega_1/pi identically, and k = 9/16 crediting Moser (1994) Math. Z. 216, 417-430 (factor -1/2). Minor prose typo on p. 18 prints ((1+k)/4)^(1/4) instead of ((1+k)/4)^(1/2) while omega_0 = arccos(-1/4)/(2*pi) is exact.",
+      "flagged": false,
+      "id": "AUD-12",
+      "location": "Sec. 3.1, pp. 17-18 (PNG inspected)",
+      "printed_claim": "(x,y)->(y-k+x^2,-x), tau_0=(3t^2-5)(1+t^2)^3/(64*pi*t^4*(3-t^2)), k=9/16 (credits Moser 1994 [Mos94])",
+      "source": "arXiv:chao-dyn/9901025v1",
+      "status": "PASS",
+      "tolerance": "1e-30"
     }
   ],
   "dps": 80,
@@ -187,13 +198,20 @@
       "scope": "manual_reading_only",
       "title": "Wild dynamics on manifolds (ICM 2026 survey preprint)",
       "url": "https://arxiv.org/abs/2510.12929"
+    },
+    {
+      "authors": "Dullin, Meiss & Sterling (1999)",
+      "redistributed_in_repo": false,
+      "scope": "manual_reading_only",
+      "title": "Generic twistless bifurcations (arXiv:chao-dyn/9901025v1, Sec. 3.1 credits Moser 1994)",
+      "url": "https://arxiv.org/abs/chao-dyn/9901025"
     }
   ],
   "summary": {
-    "checked_by_calculation_total": 11,
+    "checked_by_calculation_total": 12,
     "flagged": 6,
-    "manual_reading_only_count": 9,
-    "passed": 5,
+    "manual_reading_only_count": 10,
+    "passed": 6,
     "redistributed_pdfs_in_repo": 0
   }
 }

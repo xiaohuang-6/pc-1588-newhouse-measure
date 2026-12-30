@@ -1,40 +1,113 @@
 {
+  "center_coefficient_analysis": {
+    "C_def": "(pi/16)^(2/3)",
+    "c0_formula": "C * (1/a - d/a_tilde)",
+    "c0_proved_nonzero_for_rpc3bp": false,
+    "c2_formula": "C^2 * (-b/(a^2*a_tilde) - Y20/a_tilde^2 - (1/4)*(c/a^2 - d/a_tilde^2 + Y11/a_tilde)^2)",
+    "c2_pure_fold_formula": "-(C^2/4)*(c/a^2 - d/a_tilde^2)^2 (strictly negative for all c<0, d>0)",
+    "case_1_c0_nonzero": {
+      "box_dim_centers": "3/5",
+      "condition": "a != d*a_tilde (e.g., Theorem 5 asymmetric model a=1, a_tilde=5/4, d=1 where c_0 = C/5 > 0)",
+      "double_sum_nonoverlap_exponent": "35/6",
+      "eps_star_exponent": "-2/3",
+      "gap_G_T_exponent": "-5/3",
+      "packing_W_over_G_exponent": "-5/3",
+      "relative_density_exponent": "5/2",
+      "tail_as_func_of_h_exponent": "7/2",
+      "zeta_35_6": {
+        "mid": "1.0196297320816517080357424673488522",
+        "rad": "1.029511520e-81"
+      }
+    },
+    "case_2_c0_zero_c2_nonzero": {
+      "box_dim_centers": "3/7",
+      "condition": "a = d*a_tilde and c_2 != 0 (holds unconditionally for pure fold b=0, Y20=Y11=0 with c<0, d>0, including symmetric reversible a=a_tilde=1, b=0, c=-1, d=1)",
+      "double_sum_nonoverlap_exponent": "35/12",
+      "eps_star_exponent": "-4/3",
+      "gap_G_T_exponent": "-7/3",
+      "packing_W_over_G_exponent": "-1",
+      "relative_density_exponent": "3/4",
+      "tail_as_func_of_h_exponent": "7/4",
+      "zeta_35_12": {
+        "mid": "1.2194375288129088621742819410558719",
+        "rad": "2.512008109e-82"
+      }
+    },
+    "case_3_general_gamma0": {
+      "asymptotic_disjointness_range": "2/3 <= gamma_0 < 7/3",
+      "box_dim_centers": "1/(1 + gamma_0)",
+      "condition": "eps_{*,T} = c_gamma * T^{-gamma_0} * (1 + o(1)), c_gamma != 0",
+      "double_sum_nonoverlap_exponent": "35/(9*gamma_0)",
+      "gap_G_T_exponent": "-(gamma_0 + 1)",
+      "overlap_regime": "For gamma_0 >= 7/3 or eps_{*,T} == 0, windows may overlap; only the subadditive upper bound sum_{T>=T0} W_T = Theta(T0^{-7/3}) holds unconditionally.",
+      "packing_W_over_G_exponent": "gamma_0 - 7/3",
+      "relative_density_exponent": "7/(3*gamma_0) - 1"
+    },
+    "reason": "Lemma 6.1 of arXiv:2411.02761v1 proves only eps_{*,T} = O(T^{-2/3}); Lemma 5.4 gives only approximate reversibility without explicit (a_n, a_tilde_n, b_n, c_n, d_n, Y_n), so neither c_0 != 0 nor c_2 != 0 is established for the RPC3BP tangencies mu_n.",
+    "symmetric_benchmark_a_at_1_b0_cm1_d1": {
+      "asymptotic_W_over_G_coeff": "4/3",
+      "c0": "0",
+      "c2_arb": {
+        "mid": "-0.11412300186523608070053150626708862",
+        "rad": "1.785203295e-81"
+      },
+      "c2_exact": "-(pi/16)^(4/3)"
+    },
+    "unconditional_results": {
+      "c1_formula": "(2/3)*C/(a*a_tilde^4)",
+      "critical_convergence_exp_s_c": "3/10",
+      "tail_integral_coeff": "3/7",
+      "tail_integral_exponent": "-7/3",
+      "width_W_T_exponent": "-10/3"
+    }
+  },
   "density_comparison": [
     {
+      "case1_c0_nonzero_h_5_2": "0.00316227766016838",
+      "case1_suppression_h_3_2": "0.0316227766016838",
+      "case2_c0_zero_h_3_4": "0.177827941003892",
+      "case2_ratio_to_hyp_h_m1_4": "1.77827941003892",
       "h": "1e-1",
-      "hyperbolic_density_h_1": "0.100000000000000",
-      "parabolic_density_h_5_2": "0.00316227766016838",
-      "suppression_factor_h_3_2": "0.0316227766016838"
+      "hyperbolic_density_h_1": "0.100000000000000"
     },
     {
+      "case1_c0_nonzero_h_5_2": "1.00000000000000e-5",
+      "case1_suppression_h_3_2": "0.00100000000000000",
+      "case2_c0_zero_h_3_4": "0.0316227766016838",
+      "case2_ratio_to_hyp_h_m1_4": "3.16227766016838",
       "h": "1e-2",
-      "hyperbolic_density_h_1": "0.0100000000000000",
-      "parabolic_density_h_5_2": "1.00000000000000e-5",
-      "suppression_factor_h_3_2": "0.00100000000000000"
+      "hyperbolic_density_h_1": "0.0100000000000000"
     },
     {
+      "case1_c0_nonzero_h_5_2": "3.16227766016838e-8",
+      "case1_suppression_h_3_2": "3.16227766016838e-5",
+      "case2_c0_zero_h_3_4": "0.00562341325190349",
+      "case2_ratio_to_hyp_h_m1_4": "5.62341325190349",
       "h": "1e-3",
-      "hyperbolic_density_h_1": "0.00100000000000000",
-      "parabolic_density_h_5_2": "3.16227766016838e-8",
-      "suppression_factor_h_3_2": "3.16227766016838e-5"
+      "hyperbolic_density_h_1": "0.00100000000000000"
     },
     {
+      "case1_c0_nonzero_h_5_2": "1.00000000000000e-10",
+      "case1_suppression_h_3_2": "1.00000000000000e-6",
+      "case2_c0_zero_h_3_4": "0.00100000000000000",
+      "case2_ratio_to_hyp_h_m1_4": "10.0000000000000",
       "h": "1e-4",
-      "hyperbolic_density_h_1": "0.000100000000000000",
-      "parabolic_density_h_5_2": "1.00000000000000e-10",
-      "suppression_factor_h_3_2": "1.00000000000000e-6"
+      "hyperbolic_density_h_1": "0.000100000000000000"
     },
     {
+      "case1_c0_nonzero_h_5_2": "1.00000000000000e-15",
+      "case1_suppression_h_3_2": "1.00000000000000e-9",
+      "case2_c0_zero_h_3_4": "3.16227766016838e-5",
+      "case2_ratio_to_hyp_h_m1_4": "31.6227766016838",
       "h": "1e-6",
-      "hyperbolic_density_h_1": "1.00000000000000e-6",
-      "parabolic_density_h_5_2": "1.00000000000000e-15",
-      "suppression_factor_h_3_2": "1.00000000000000e-9"
+      "hyperbolic_density_h_1": "1.00000000000000e-6"
     }
   ],
   "dps": 80,
   "fractal_exponents": {
-    "box_dim_centers_T_m2_3": "3/5",
-    "critical_convergence_exp_s_c": "3/10",
+    "box_dim_centers_case1_T_m2_3": "3/5",
+    "box_dim_centers_case2_T_m4_3": "3/7",
+    "critical_convergence_exp_s_c_unconditional": "3/10",
     "moran_toy_cascade": [
       {
         "T_min": 2,
@@ -151,10 +224,10 @@
     "new_additions": [
       "corrected Lemma 5.3 second derivative -18432*J^6*mu*sigJ*q^-9*sin and half-Taylor beta_n=-9216",
       "identified odd-quadrant contradiction and mixed 4 vs 4^3 in Eq. (5.7)",
-      "single-tangency window width/spacing/packing bounds, Hurwitz-zeta tail sandwich, O(h^(5/2)) relative density, dim_B=3/5, s_c=3/10, Moran toy dimensions, and non-overlapping double-sum exponent 35/6"
+      "two-term Lemma 6.1 center expansion (c_0, c_2) and honest case-by-case spacing, packing, density, dim_B, and double-sum bounds separating unconditional W_T=Theta(T^-10/3) from Case 1 (c_0!=0), Case 2 (c_0=0, c_2!=0), and Case 3 (general gamma_0)"
     ],
     "novelty_status": "correction_and_new_bounds",
-    "prior_art": "arXiv:2411.02761v1 Lemma 5.1 Eq. (5.1) p. 34, Lemma 5.3 pp. 36-37 Eqs. (5.5)-(5.9), Prop. 2.6 p. 14 Remark 7, Lemma 6.1 p. 39, Lemma 6.2 pp. 40-43 (AUD-05, AUD-06, AUD-11)"
+    "prior_art": "arXiv:2411.02761v1 Lemma 5.1 Eq. (5.1) p. 34, Lemma 5.3 pp. 36-37 Eqs. (5.5)-(5.9), Lemma 5.4 p. 38, Prop. 2.6 p. 14 Remark 7, Lemma 6.1 pp. 39-40, Lemma 6.2 pp. 40-43 (AUD-05, AUD-06, AUD-11)"
   },
   "theorem": "T2",
   "window_scaling": {
@@ -162,25 +235,36 @@
       "mid": "0.20288533664930858791205601114149089",
       "rad": "3.799737635e-81"
     },
-    "T_disjoint_crit_unit_box": {
+    "T_disjoint_crit_unit_box_case1_c0_half_C": {
       "mid": "1.423676094781797963217849",
       "rad": "1.318956493e-80"
     },
-    "W_over_G_sq_is_constant": true,
-    "double_sum_nonoverlap_exponent": "35/6",
-    "eps_star_exponent": "-2/3",
-    "gap_G_T_exponent": "-5/3",
-    "packing_W_over_G_exponent": "-5/3",
+    "W_over_G_sq_is_constant_case1": true,
+    "double_sum_nonoverlap_exponent_case1": "35/6",
+    "double_sum_nonoverlap_exponent_case2": "35/12",
+    "eps_star_exponent_case1": "-2/3",
+    "eps_star_exponent_case2": "-4/3",
+    "gap_G_T_exponent_case1": "-5/3",
+    "gap_G_T_exponent_case2": "-7/3",
+    "note": "Case 1 exponents below require c_0 != 0 (a != d*a_tilde); see center_coefficient_analysis for Case 2 (c_0=0, c_2!=0) and Case 3.",
+    "packing_W_over_G_exponent_case1": "-5/3",
+    "packing_W_over_G_exponent_case2": "-1",
     "relative_density_hyperbolic_exponent": "1",
-    "relative_density_parabolic_exponent": "5/2",
-    "tail_as_func_of_h_exponent": "7/2",
-    "tail_integral_coeff": "3/7",
-    "tail_integral_exponent": "-7/3",
+    "relative_density_parabolic_exponent_case1": "5/2",
+    "relative_density_parabolic_exponent_case2": "3/4",
+    "tail_as_func_of_h_exponent_case1": "7/2",
+    "tail_as_func_of_h_exponent_case2": "7/4",
+    "tail_integral_coeff_unconditional": "3/7",
+    "tail_integral_exponent_unconditional": "-7/3",
     "total_W_T0_10_unit_box": {
       "mid": "0.00045328154522290706502077122173848688",
       "rad": "9.039938357e-84"
     },
-    "width_W_T_exponent": "-10/3",
+    "width_W_T_exponent_unconditional": "-10/3",
+    "zeta_35_12": {
+      "mid": "1.2194375288129088621742819410558719",
+      "rad": "2.512008109e-82"
+    },
     "zeta_35_6": {
       "mid": "1.0196297320816517080357424673488522",
       "rad": "1.029511520e-81"

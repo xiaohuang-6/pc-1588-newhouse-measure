@@ -235,6 +235,7 @@ def trace_and_det_fp(T: flint.arb, eps: flint.arb, xi: flint.arb, eta: flint.arb
 
 
 def main() -> None:
+    global A_PT, AT_PT, C_GLOB, D_GLOB
     require_unoptimized()
     require_flint_dps()
 
@@ -377,6 +378,47 @@ def main() -> None:
         if bool(ratio_gw <= 1):
             all_disjoint_from_10 = False
 
+    # Case 2 symmetric pure-fold benchmark (a = a_tilde = 1, b = 0, c = -1, d = 1, X = Y = 0):
+    #   c_0 = 0 identically, c_2 = -(pi/16)^{4/3}, so eps_* ~ -C^2*T^{-4/3}, G_T ~ (4/3)*C^2*T^{-7/3},
+    #   W_T ~ (16/9)*C^2*T^{-10/3}, W_T/G_T ~ (4/3)*T^{-1}.
+    saved_params = (A_PT, AT_PT, C_GLOB, D_GLOB)
+    sym_rows = []
+    try:
+        A_PT, AT_PT, C_GLOB, D_GLOB = flint.arb(1), flint.arb(1), flint.arb(-1), flint.arb(1)
+        c2_sym_theory = -(c_shil * c_shil)
+        for Tint in [100, 400, 1600, 6400]:
+            Ta = flint.arb(Tint)
+            _, _, es, alp, _ = solve_lemma61(Tint)
+            _, _, es_n, _, _ = solve_lemma61(Tint + 1)
+            gap_s = abs(es - es_n)
+            w_s = 4 * alp * alp
+            sym_rows.append({
+                "T": Tint,
+                "eps_star": arb_str(es, 20),
+                "eps_star_scaled_T43": arb_str(es * (Ta ** (flint.arb(4) / 3)), 18),
+                "gap_G_T": arb_str(gap_s, 20),
+                "gap_scaled_T73": arb_str(gap_s * (Ta ** (flint.arb(7) / 3)), 18),
+                "width_W_T": arb_str(w_s, 20),
+                "packing_W_over_G": arb_str(w_s / gap_s, 16),
+                "packing_times_T": arb_str((w_s / gap_s) * Ta, 16),
+            })
+        sr_lo, sr_hi = sym_rows[-2], sym_rows[-1]
+        sym_slope_eps = float(mpmath.log(abs(mpmath.mpf(sr_lo["eps_star"])) / abs(mpmath.mpf(sr_hi["eps_star"]))) / mpmath.log(4))
+        sym_slope_G = float(mpmath.log(mpmath.mpf(sr_lo["gap_G_T"]) / mpmath.mpf(sr_hi["gap_G_T"])) / mpmath.log(4))
+        sym_slope_W = float(mpmath.log(mpmath.mpf(sr_lo["width_W_T"]) / mpmath.mpf(sr_hi["width_W_T"])) / mpmath.log(4))
+        sym_slope_pack = float(mpmath.log(mpmath.mpf(sr_lo["packing_W_over_G"]) / mpmath.mpf(sr_hi["packing_W_over_G"])) / mpmath.log(4))
+        check(abs(sym_slope_eps - 4.0 / 3.0) < 0.02, f"Case 2 eps slope off: {sym_slope_eps}")
+        check(abs(sym_slope_G - 7.0 / 3.0) < 0.02, f"Case 2 G slope off: {sym_slope_G}")
+        check(abs(sym_slope_W - 10.0 / 3.0) < 0.02, f"Case 2 W slope off: {sym_slope_W}")
+        check(abs(sym_slope_pack - 1.0) < 0.02, f"Case 2 packing slope off: {sym_slope_pack}")
+        # Verify asymptotic convergence to -C^2 and (4/3)*C^2 at T=6400
+        eps_rel_c2 = abs(flint.arb(sr_hi["eps_star_scaled_T43"]) - c2_sym_theory) / abs(c2_sym_theory)
+        gap_rel_c2 = abs(flint.arb(sr_hi["gap_scaled_T73"]) - flint.arb(4) / 3 * abs(c2_sym_theory)) / (flint.arb(4) / 3 * abs(c2_sym_theory))
+        check(bool(eps_rel_c2 < flint.arb("1e-3")), f"Case 2 eps*T^{4/3} far from -C^2: {eps_rel_c2}")
+        check(bool(gap_rel_c2 < flint.arb("1e-3")), f"Case 2 G*T^{7/3} far from 4C^2/3: {gap_rel_c2}")
+    finally:
+        A_PT, AT_PT, C_GLOB, D_GLOB = saved_params
+
     # Structured literature comparison matrix
     literature_matrix = [
         {"ref": "Wang (1990)", "system": "Dissipative linear horseshoe", "object": "Inf. many simple sinks", "lebesgue_measure": "0", "hausdorff_dim": "(0, 1/2)"},
@@ -384,7 +426,7 @@ def main() -> None:
         {"ref": "Berger & De Simoi (2016), arXiv:1404.2308", "system": "Dissipative C^24 unfolding", "object": "Inf. many sinks (all cyclicities)", "lebesgue_measure": "open", "hausdorff_dim": ">= 1/2"},
         {"ref": "Berger & Turaev (2025), arXiv:2507.11375", "system": "C^inf multi-param symp. w/ elliptic pt", "object": "Superexp. Per_k, universality, max emergence", "lebesgue_measure": "full (Kolmogorov-typical family pert.)", "hausdorff_dim": "full"},
         {"ref": "Garrido, Martin & Paradela (2025), arXiv:2411.02761", "system": "RPC3BP (1-param mass ratio mu)", "object": "dim_H H(O,P_mu)=2 & gen. elliptic accum.", "lebesgue_measure": "OPEN (Thm 1.3 proves residual only)", "hausdorff_dim": "open"},
-        {"ref": "This work (PC-1588 partial result)", "system": "Exact Shilnikov-fold model & H_kappa", "object": "Single-tangency cascade I_{n,T} & generic ell.", "lebesgue_measure": "0 density O(h^{5/2}); sum <= C T_0^{-7/3}; full S_GMP OPEN", "hausdorff_dim": "s_c = 3/10 (1-level); dim_B centers = 3/5"},
+        {"ref": "This work (PC-1588 partial result)", "system": "Exact Shilnikov-fold model & H_kappa", "object": "Single-tangency cascade I_{n,T} & verified H_kappa", "lebesgue_measure": "Case 1 (c0!=0): O(h^{5/2}); Case 2 (c0=0,c2!=0): O(h^{3/4}); uncond. sum <= C T_0^{-7/3}; full S_GMP OPEN", "hausdorff_dim": "s_c = 3/10 (uncond. 1-level); dim_B centers = 3/5 (Case 1) or 3/7 (Case 2)"},
     ]
 
     out = {
@@ -392,9 +434,9 @@ def main() -> None:
         "dps": DPS,
         "prior_art_attribution": {
             "novelty_status": "new_numerical_realization",
-            "prior_art": "Renormalization composition and Lemma 6.1/6.2 setup from arXiv:2411.02761v1 Sec. 6 (Eq. 6.1, Lemma 6.1, Lemma 6.2, Eq. 6.8, pp. 39-43), corrected with Theorem 1 gamma=(a_tilde/a)^3 (AUD-04) and Eq. (6.8) Q->P note (AUD-07)",
+            "prior_art": "Renormalization composition and Lemma 6.1/6.2 setup from arXiv:2411.02761v1 Sec. 6 (Eq. 6.1, Lemma 6.1, Lemma 6.2, Eq. 6.8, pp. 39-43), corrected with Theorem 1 gamma=(a_tilde/a)^3 (AUD-04) and Eq. (6.8) Q->P note (AUD-07); limiting H_kappa period-1 twist formula and kappa=9/16 from Dullin, Meiss & Sterling arXiv:chao-dyn/9901025v1 Sec. 3.1 & Moser (1994) (AUD-12)",
             "new_additions": [
-                "exact 80-dps Newton-inverted Shilnikov-plus-fold model across T=10..2560",
+                "exact 80-dps Newton-inverted Shilnikov-plus-fold model across T=10..2560 (Case 1 asymmetric: a=1, a_tilde=5/4, c_0=C/5>0) plus Case 2 symmetric benchmark (a=a_tilde=1, b=0, c=-1, d=1, c_0=0, c_2=-C^2) across T=100..6400",
                 "measured scaling slopes, exact 1:4 tangency pin, rescaled twist convergence to H_kappa, and T=10..39 disjointness check",
             ],
         },
@@ -429,6 +471,24 @@ def main() -> None:
             "min_gap_over_halfwidth_sum": arb_str(min_gap_over_width, 15),
             "direct_measure_T10_to_39": arb_str(direct_head, 20),
             "analytic_hurwitz_sum_T10_to_inf": arb_str(hurwitz_tail_10, 20),
+        },
+        "symmetric_case2_benchmark": {
+            "params": {"a": "1", "a_tilde": "1", "b": "0", "c": "-1", "d": "1", "X_Y": "0"},
+            "theory_c0": "0",
+            "theory_c2_neg_C2": arb_str(c2_sym_theory, 25),
+            "theory_gap_coeff_4_3_C2": arb_str(flint.arb(4) / 3 * abs(c2_sym_theory), 25),
+            "theory_W_over_G_times_T": "4/3",
+            "sweep": sym_rows,
+            "measured_slopes_1600_to_6400": {
+                "eps_star_slope": round(sym_slope_eps, 6),
+                "expected_eps_star_slope": round(4.0 / 3.0, 6),
+                "gap_G_T_slope": round(sym_slope_G, 6),
+                "expected_gap_slope": round(7.0 / 3.0, 6),
+                "width_W_T_slope": round(sym_slope_W, 6),
+                "expected_width_slope": round(10.0 / 3.0, 6),
+                "packing_W_over_G_slope": round(sym_slope_pack, 6),
+                "expected_packing_slope": 1.0,
+            },
         },
         "literature_matrix": literature_matrix,
     }

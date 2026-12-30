@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""32 adversarial tamper, attribution-regression & invariant-rejection tests for PC-1588."""
+"""36 adversarial tamper, attribution-regression & invariant-rejection tests for PC-1588."""
 from __future__ import annotations
 
 import json
@@ -218,7 +218,75 @@ def main() -> None:
     must_raise(lambda: verify_doc_attribution(readme_txt.replace("2.2.1", "X.Y.Z"), "stripped"), "stripped 2.2.1")
     ok("proof.md & README.md reject stripped Sec. 2.2.1 / proof of Lemma 4.5 attributions")
 
-    print(f"TAMPER SUITE PASS: {passed}/32 adversarial tests rejected (0 false accepts)")
+    # 33: Revision 2 regression — T3 JSON withdraws novelty for period-1 twist, kappa=9/16, and measure
+    def verify_t3_attribution(t3_obj: dict) -> None:
+        pa = t3_obj["prior_art_attribution"]
+        if "new_result" in pa.get("novelty_status", ""):
+            raise ValueError("T3 novelty_status must not claim new_result")
+        p1m = pa["period1_twist_and_measure"]
+        if p1m["novelty_status"] != "reproduced_and_verified_not_claimed_new":
+            raise ValueError("period1_twist_and_measure must be reproduced_and_verified_not_claimed_new")
+        for tok in ("chao-dyn/9901025", "Sec. 3.1", "Moser", "1994", "AUD-12"):
+            if tok not in p1m["prior_art"]:
+                raise ValueError(f"missing {tok} in T3 period1_twist_and_measure.prior_art")
+        eq = t3_obj["period1"]["dms_equivalence_check"]
+        if eq.get("conjugacy_exact_zero") is not True or eq.get("tau0_over_omega1") != "1/pi" or eq.get("novelty_withdrawn") is not True:
+            raise ValueError("T3 dms_equivalence_check invalid")
+
+    verify_t3_attribution(t3)
+    bad_t3 = json.loads(json.dumps(t3))
+    bad_t3["prior_art_attribution"]["period1_twist_and_measure"]["novelty_status"] = "new_result"
+    must_raise(lambda: verify_t3_attribution(bad_t3), "overclaimed T3 period-1 twist")
+    bad_t3_b = json.loads(json.dumps(t3))
+    bad_t3_b["period1"]["dms_equivalence_check"]["novelty_withdrawn"] = False
+    must_raise(lambda: verify_t3_attribution(bad_t3_b), "cleared novelty_withdrawn")
+    ok("T3 JSON rejects reclaiming novelty for period-1 twist / kappa=9/16 / measure")
+
+    # 34: Revision 2 regression — proof.md and README.md cite DMS arXiv:chao-dyn/9901025 & Moser (1994)
+    def verify_rev2_t3_docs(txt: str, label: str) -> None:
+        for tok in ("chao-dyn/9901025", "Dullin", "Moser", "1994", "AUD-12"):
+            if tok not in txt:
+                raise ValueError(f"{label} missing Rev2 attribution marker {tok!r}")
+
+    verify_rev2_t3_docs(proof_txt, "proof.md")
+    verify_rev2_t3_docs(readme_txt, "README.md")
+    must_raise(lambda: verify_rev2_t3_docs(proof_txt.replace("chao-dyn/9901025", "XXXX"), "stripped"), "stripped DMS ref")
+    must_raise(lambda: verify_rev2_t3_docs(readme_txt.replace("Moser", "Anon"), "stripped"), "stripped Moser ref")
+    ok("proof.md & README.md reject stripped DMS chao-dyn/9901025 / Moser (1994) citations")
+
+    # 35: Revision 2 regression — T2 honest c_0 dichotomy (does not claim c_0 != 0 proved for RPC3BP)
+    t2 = json.loads((ROOT / "data" / "results_t2.json").read_text())
+
+    def verify_t2_cases(t2_obj: dict) -> None:
+        cc = t2_obj["center_coefficient_analysis"]
+        if cc["c0_proved_nonzero_for_rpc3bp"] is not False:
+            raise ValueError("c0_proved_nonzero_for_rpc3bp must be False")
+        c1 = cc["case_1_c0_nonzero"]
+        c2 = cc["case_2_c0_zero_c2_nonzero"]
+        if (c1["relative_density_exponent"], c1["box_dim_centers"], c1["double_sum_nonoverlap_exponent"]) != ("5/2", "3/5", "35/6"):
+            raise ValueError("Case 1 exponents altered")
+        if (c2["relative_density_exponent"], c2["box_dim_centers"], c2["double_sum_nonoverlap_exponent"]) != ("3/4", "3/7", "35/12"):
+            raise ValueError("Case 2 exponents altered")
+
+    verify_t2_cases(t2)
+    bad_t2 = json.loads(json.dumps(t2))
+    bad_t2["center_coefficient_analysis"]["c0_proved_nonzero_for_rpc3bp"] = True
+    must_raise(lambda: verify_t2_cases(bad_t2), "claimed c_0 != 0 proved for RPC3BP")
+    bad_t2_b = json.loads(json.dumps(t2))
+    bad_t2_b["center_coefficient_analysis"]["case_2_c0_zero_c2_nonzero"]["relative_density_exponent"] = "5/2"
+    must_raise(lambda: verify_t2_cases(bad_t2_b), "wrong Case 2 density exponent")
+    ok("T2 JSON rejects claiming c_0 != 0 proved for RPC3BP or wrong Case 2 density exponent")
+
+    # 36: Revision 2 — Symmetric pure-fold Case 2 (a=a_tilde=1, b=0, c=-1, d=1) has G_T ~ T^{-7/3}, NOT T^{-5/3}
+    t5 = json.loads((ROOT / "data" / "results_t5.json").read_text())
+    sym_b = t5["symmetric_case2_benchmark"]
+    g_slope_sym = float(sym_b["measured_slopes_1600_to_6400"]["gap_G_T_slope"])
+    must_raise(lambda: _assert_false(abs(g_slope_sym - 5.0 / 3.0) < 0.2), "symmetric G_T mistakenly ~ T^{-5/3}")
+    if abs(g_slope_sym - 7.0 / 3.0) >= 0.05:
+        raise AssertionError(f"Case 2 symmetric gap slope off from 7/3: {g_slope_sym}")
+    ok("T5 Case 2 symmetric benchmark rejects G_T = Theta(T^{-5/3}) (confirms 7/3)")
+
+    print(f"TAMPER SUITE PASS: {passed}/36 adversarial tests rejected (0 false accepts)")
 
 
 def _assert_false(cond: bool) -> None:

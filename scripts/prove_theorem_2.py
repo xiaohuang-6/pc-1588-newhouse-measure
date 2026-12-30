@@ -73,37 +73,93 @@ def main() -> None:
     rhs_sign_odd = bool(-48 * x_test < 0)
     check(tan_sign_odd and sin_sign_odd and rhs_sign_odd, "Odd-quadrant sign check unexpected")
 
-    # 2. Exact parabolic renormalization window width W_T, spacing G_T, and packing fraction W_T/G_T
-    # From Prop. 2.6 + Lemma 6.2 + Prop. 2.4:
-    #   phi_T(kappa) = mu_n + eps_{*,T} + alpha_T^2 * kappa,  kappa in [-2, 2]
-    #   eps_{*,T} = c_0 * T^{-2/3} (1 + O(T^{-1}))
-    #   alpha_T   = d_eta y_T(xi_*, eta_*) = c_1 * T^{-5/3} (1 + O(a)),  c_1 = (2/3)*(pi/16)^{2/3} * xi_*^{-1} eta_*^{-4}
-    #   W_T       = 4 * alpha_T^2 = 4 * c_1^2 * T^{-10/3} (1 + O(a))
-    #   G_T       = |eps_{*,T} - eps_{*,T+1}| = (2/3)*|c_0|*T^{-5/3} (1 + O(T^{-1}))
+    # 2. Exact Lemma 6.1 two-term window-center expansion and case-by-case scaling
+    # From Prop. 2.6 + Lemma 5.4 + Lemma 6.1 + Lemma 6.2:
+    #   Q(xi,eta;eps) = b*xT + c*eta + X(xT, eta; eps),  X = O_2(x,y,eps)
+    #   P(xi,eta;eps) = eps + d*xT - eta^2 + Y(xT, eta; eps),
+    #                   Y = Y20*x^2 + Y11*x*y + O_2(eps) + O_3(x,y)
+    #   x_T(a+xi, at+eta) = C*T^{-2/3}/(at+eta) + O(T^{-5/3}),  C = (pi/16)^{2/3}
+    #   y_T(a+xi, at+eta) = C*T^{-2/3}/(a+xi)   + O(T^{-5/3})
+    # Note: Lemma 6.1 of arXiv:2411.02761v1 proves ONLY eps_{*,T} = O(T^{-2/3}) and does NOT
+    # prove c_0 = C*(1/a - d/at) != 0 for the RPC3BP tangencies mu_n (Phi_loc is only
+    # approximately reversible and a_n, at_n, b_n, c_n, d_n, Y_n are not evaluated explicitly).
+    a_s, at_s, b_s, c_s, d_s, Y20_s, Y11_s, eT_s = sp.symbols(
+        "a_s at_s b_s c_s d_s Y20_s Y11_s eT_s", real=True
+    )
+    eta0_s = sp.Rational(1, 2) * (c_s / a_s**2 - d_s / at_s**2 + Y11_s / at_s) * eT_s
+    xi0_s = (b_s / at_s) * eT_s + c_s * eta0_s
+    x0_s = eT_s / (at_s + eta0_s)
+    y0_s = eT_s / (a_s + xi0_s)
+    eps_ser = sp.series(
+        y0_s - d_s * x0_s + eta0_s**2 - (Y20_s * x0_s**2 + Y11_s * x0_s * eta0_s),
+        eT_s, 0, 3
+    ).removeO()
+    c0_over_C = sp.factor(eps_ser.coeff(eT_s, 1))
+    c2_over_C2 = sp.factor(eps_ser.coeff(eT_s, 2))
+    c0_expected = 1 / a_s - d_s / at_s
+    c2_expected = (
+        -b_s / (a_s**2 * at_s)
+        - Y20_s / at_s**2
+        - sp.Rational(1, 4) * (c_s / a_s**2 - d_s / at_s**2 + Y11_s / at_s) ** 2
+    )
+    check(sp.simplify(c0_over_C - c0_expected) == 0, f"c0 mismatch: {c0_over_C}")
+    check(sp.simplify(c2_over_C2 - c2_expected) == 0, f"c2 mismatch: {c2_over_C2}")
+    # Pure fold (b=0, Y20=Y11=0): c2/C^2 = -(1/4)*(c/a^2 - d/at^2)^2 < 0 strictly whenever c<0, d>0!
+    c2_pure_fold = sp.factor(c2_over_C2.subs({b_s: 0, Y20_s: 0, Y11_s: 0}))
+    check(sp.simplify(c2_pure_fold + sp.Rational(1, 4) * (c_s / a_s**2 - d_s / at_s**2) ** 2) == 0,
+          f"Pure fold c2 mismatch: {c2_pure_fold}")
+    # Symmetric reversible case a = at = 1, b = 0, c = -1, d = 1, X = Y = 0: c0 = 0, c2 = -C^2!
+    c0_sym_val = c0_over_C.subs({a_s: 1, at_s: 1, d_s: 1})
+    c2_sym_val = c2_over_C2.subs({a_s: 1, at_s: 1, b_s: 0, c_s: -1, d_s: 1, Y20_s: 0, Y11_s: 0})
+    check(c0_sym_val == 0 and c2_sym_val == -1, f"Symmetric c0,c2 mismatch: {c0_sym_val}, {c2_sym_val}")
+    # Note: W_T = 4*alpha_T^2 = 4*c_1^2*T^{-10/3}*(1+O(a)) with c_1 = (2/3)*C*a^{-1}*at^{-4} > 0
+    # holds UNCONDITIONALLY (independent of c_0 and c_2).
+    # General spacing/density for eps_{*,T} = c_gamma * T^{-gamma_0} * (1 + o(1)), c_gamma != 0:
     T_sym = sp.Symbol("T", positive=True)
+    gam0 = sp.Symbol("gam0", positive=True)
+    G_gen = sp.simplify(-sp.diff(T_sym ** (-gam0), T_sym))
+    check(sp.simplify(G_gen - gam0 * T_sym ** (-gam0 - 1)) == 0, f"General gap mismatch: {G_gen}")
     eps_of_T = T_sym ** (-sp.Rational(2, 3))
     G_asym_sym = sp.simplify(-sp.diff(eps_of_T, T_sym))
     check(sp.simplify(G_asym_sym - sp.Rational(2, 3) * T_sym ** (-sp.Rational(5, 3))) == 0,
-          f"Gap scaling mismatch: {G_asym_sym}")
+          f"Case 1 gap scaling mismatch: {G_asym_sym}")
+    G_case2_sym = sp.simplify(-sp.diff(T_sym ** (-sp.Rational(4, 3)), T_sym))
+    check(sp.simplify(G_case2_sym - sp.Rational(4, 3) * T_sym ** (-sp.Rational(7, 3))) == 0,
+          f"Case 2 gap scaling mismatch: {G_case2_sym}")
     W_exp = sp.Rational(10, 3)
     G_exp = sp.Rational(5, 3)
     ratio_exp = sp.simplify(W_exp - G_exp)
-    check(ratio_exp == sp.Rational(5, 3), f"Packing exponent mismatch: {ratio_exp}")
+    check(ratio_exp == sp.Rational(5, 3), f"Case 1 packing exponent mismatch: {ratio_exp}")
+    ratio_exp_c2 = sp.simplify(W_exp - sp.Rational(7, 3))
+    check(ratio_exp_c2 == 1, f"Case 2 packing exponent mismatch: {ratio_exp_c2}")
 
-    # Exact integral tail sum int_{T0}^oo T^{-10/3} dT = (3/7) T0^{-7/3}
+    # Exact integral tail sum int_{T0}^oo T^{-10/3} dT = (3/7) T0^{-7/3} (UNCONDITIONAL)
     t_var = sp.Symbol("t", positive=True)
     T0_sym = sp.Symbol("T0", positive=True)
     int_tail = sp.integrate(t_var ** (-sp.Rational(10, 3)), (t_var, T0_sym, sp.oo))
     check(sp.simplify(int_tail - sp.Rational(3, 7) * T0_sym ** (-sp.Rational(7, 3))) == 0,
           f"Tail integral mismatch: {int_tail}")
 
-    # Relative density scaling at h = T0^{-2/3}: (T0^{-7/3}) / h = h^{7/2 - 1} = h^{5/2}
+    # Relative density scaling by case:
+    #   Case 1 (c_0 != 0, gamma_0 = 2/3): h = T0^{-2/3} => T0 = h^{-3/2} => tail ~ h^{7/2}, density ~ h^{5/2}
+    #   Case 2 (c_0 = 0, c_2 != 0, gamma_0 = 4/3): h = T0^{-4/3} => T0 = h^{-3/4} => tail ~ h^{7/4}, density ~ h^{3/4}
+    #   Case 3 (general gamma_0 in [2/3, 7/3)): density ~ h^{7/(3*gamma_0) - 1} -> 0
     h_sym = sp.Symbol("h", positive=True)
     T0_of_h = h_sym ** (-sp.Rational(3, 2))
     tail_in_h = sp.simplify(T0_of_h ** (-sp.Rational(7, 3)))
     dens_in_h = sp.simplify(tail_in_h / h_sym)
     check(sp.simplify(tail_in_h - h_sym ** sp.Rational(7, 2)) == 0, f"Tail(h): {tail_in_h}")
-    check(sp.simplify(dens_in_h - h_sym ** sp.Rational(5, 2)) == 0, f"Density(h): {dens_in_h}")
+    check(sp.simplify(dens_in_h - h_sym ** sp.Rational(5, 2)) == 0, f"Case 1 density(h): {dens_in_h}")
+
+    T0_of_h_c2 = h_sym ** (-sp.Rational(3, 4))
+    tail_in_h_c2 = sp.simplify(T0_of_h_c2 ** (-sp.Rational(7, 3)))
+    dens_in_h_c2 = sp.simplify(tail_in_h_c2 / h_sym)
+    check(sp.simplify(tail_in_h_c2 - h_sym ** sp.Rational(7, 4)) == 0, f"Case 2 tail(h): {tail_in_h_c2}")
+    check(sp.simplify(dens_in_h_c2 - h_sym ** sp.Rational(3, 4)) == 0, f"Case 2 density(h): {dens_in_h_c2}")
+    dens_exp_gen = sp.simplify(sp.Rational(7, 3) / gam0 - 1)
+    check(dens_exp_gen.subs(gam0, sp.Rational(2, 3)) == sp.Rational(5, 2), "General density at 2/3")
+    check(dens_exp_gen.subs(gam0, sp.Rational(4, 3)) == sp.Rational(3, 4), "General density at 4/3")
+    check(dens_exp_gen.subs(gam0, sp.Rational(7, 3)) == 0, "General density vanishes at 7/3")
 
     # Compare hyperbolic saddle (multiplier lam > 1):
     #   eps_T^hyp ~ lam^{-T}, G_T^hyp ~ (lam-1)*lam^{-T-1}, W_T^hyp ~ lam^{-2T}
@@ -149,21 +205,28 @@ def main() -> None:
     S10 = flint.arb(mpmath.nstr(mpmath.zeta(mpmath.mpf(10) / 3, 10), 70))
     total_W_T0_10_unit = C_W_unit * S10
 
-    # Verify double-sum convergence of sum_{n>=N0} sum_{T>=T0(n)} T^{-10/3} when T0(n) ~ n^{alpha}:
-    # If T0(n) = T_* (constant, independent of n): diverges in n;
-    # In Lemma 5.3, mu_n ~ n^{-2/3}, spacing |mu_n - mu_{n+1}| ~ n^{-5/3}, and
-    # Proposition 2.6 requires eps_{*,T} << |mu_n - mu_{n+1}| (and domain rho_n shrinking with n).
-    # For non-overlapping primary cascades T0(n) >= c * n^{5/2}: sum_n T0(n)^{-7/3} = sum_n n^{-35/6} < oo!
+    # Verify double-sum convergence of sum_{n>=N0} sum_{T>=T0(n)} T^{-10/3} when mu_n spacing ~ n^{-5/3}:
+    #   Case 1 (c_0 != 0, gamma_0 = 2/3): T0(n)^{-2/3} <= c*n^{-5/3} => T0(n) >= c'*n^{5/2} => sum n^{-35/6}
+    #   Case 2 (c_0 = 0, c_2 != 0, gamma_0 = 4/3): T0(n)^{-4/3} <= c*n^{-5/3} => T0(n) >= c'*n^{5/4} => sum n^{-35/12}
+    #   Case 3 (general gamma_0 in [2/3, 7/3)): exponent 35/(9*gamma_0) > 5/3 > 1
     exp_nonoverlap = sp.Rational(5, 2)
     exp_double_sum = sp.simplify(exp_nonoverlap * sp.Rational(7, 3))
-    check(exp_double_sum == sp.Rational(35, 6), f"Double-sum exponent: {exp_double_sum}")
+    check(exp_double_sum == sp.Rational(35, 6), f"Case 1 double-sum exponent: {exp_double_sum}")
     zeta_35_6 = flint.arb(mpmath.nstr(mpmath.zeta(mpmath.mpf(35) / 6), 70))
 
-    # 4. Exact box-counting (upper Minkowski) dimension of {T^{-2/3} : T >= 1}
+    exp_nonoverlap_c2 = sp.Rational(5, 4)
+    exp_double_sum_c2 = sp.simplify(exp_nonoverlap_c2 * sp.Rational(7, 3))
+    check(exp_double_sum_c2 == sp.Rational(35, 12), f"Case 2 double-sum exponent: {exp_double_sum_c2}")
+    zeta_35_12 = flint.arb(mpmath.nstr(mpmath.zeta(mpmath.mpf(35) / 12), 70))
+
+    # 4. Exact box-counting (upper Minkowski) dimension of {T^{-gamma_0} : T >= 1}
     # A sequence T^{-beta} has dim_B = 1 / (1 + beta)
     beta_par = sp.Rational(2, 3)
     dim_B_centers = sp.simplify(1 / (1 + beta_par))
-    check(dim_B_centers == sp.Rational(3, 5), f"dim_B centers mismatch: {dim_B_centers}")
+    check(dim_B_centers == sp.Rational(3, 5), f"Case 1 dim_B centers mismatch: {dim_B_centers}")
+    beta_c2 = sp.Rational(4, 3)
+    dim_B_centers_c2 = sp.simplify(1 / (1 + beta_c2))
+    check(dim_B_centers_c2 == sp.Rational(3, 7), f"Case 2 dim_B centers mismatch: {dim_B_centers_c2}")
 
     # Verify critical Besicovitch-Taylor / convergence exponent s_c for sum_{T>=1} W_T^s < oo
     # W_T ~ T^{-10/3} => s * (10/3) > 1 => s > 3/10
@@ -204,26 +267,33 @@ def main() -> None:
             "excess_over_3_10": arb_str(s_root - flint.arb("0.3"), 20),
         })
 
-    # Verify exact gap-to-window ratio for the model at xi_* = eta_* = 1, d = 1/2 (|c_0| = c_shil/2):
-    # W_T / G_T = [ (16/9) c_shil^2 T^{-10/3} ] / [ (2/3)*(c_shil/2) T^{-5/3} ] = (16/3) c_shil T^{-5/3}
-    # Disjointness holds as soon as W_T / G_T < 1 => T > ((16/3) c_shil)^{3/5}
+    # Verify exact gap-to-window ratio for:
+    #   Case 1 unit-box assumption xi_* = eta_* = 1, |c_0| = C/2: W_T/G_T = (16/3)*C*T^{-5/3}
+    #   Case 2 symmetric pure fold a = at = 1, b = 0, c = -1, d = 1, X = Y = 0:
+    #     c_2 = -C^2, G_T ~ (4/3)*C^2*T^{-7/3}, W_T ~ (16/9)*C^2*T^{-10/3} => W_T/G_T ~ (4/3)*T^{-1}!
     coeff_WG = (flint.arb(16) / 3) * c_shil
     T_disj_crit = coeff_WG ** (flint.arb(3) / 5)
+    c2_sym_exact = -(c_shil * c_shil)
+    check(sp.simplify(sp.Rational(16, 9) / sp.Rational(4, 3) - sp.Rational(4, 3)) == 0,
+          "Case 2 symmetric W_T/G_T coeff != 4/3")
 
     # Also verify exact non-overlap threshold check for integer T=1..20 (direct W_T/G_T)
     check(arb_abs_le(flint.arb(str(ratio_exp)) - flint.arb(5) / 3, "1e-79"), "ratio_exp check")
 
-    # Verify exact 1D density comparison table at h = 10^-k
+    # Verify exact 1D density comparison table at h = 10^-k (Case 1 vs Case 2 vs hyperbolic)
     density_cmp = []
     for k in [1, 2, 3, 4, 6]:
         hv = flint.arb(10) ** (-k)
         par_d = hv ** (flint.arb(5) / 2)
+        par_d_c2 = hv ** (flint.arb(3) / 4)
         hyp_d = hv
         density_cmp.append({
             "h": f"1e-{k}",
-            "parabolic_density_h_5_2": arb_str(par_d, 15),
+            "case1_c0_nonzero_h_5_2": arb_str(par_d, 15),
+            "case2_c0_zero_h_3_4": arb_str(par_d_c2, 15),
             "hyperbolic_density_h_1": arb_str(hyp_d, 15),
-            "suppression_factor_h_3_2": arb_str(par_d / hyp_d, 15),
+            "case1_suppression_h_3_2": arb_str(par_d / hyp_d, 15),
+            "case2_ratio_to_hyp_h_m1_4": arb_str(par_d_c2 / hyp_d, 15),
         })
 
     out = {
@@ -231,12 +301,65 @@ def main() -> None:
         "dps": DPS,
         "prior_art_attribution": {
             "novelty_status": "correction_and_new_bounds",
-            "prior_art": "arXiv:2411.02761v1 Lemma 5.1 Eq. (5.1) p. 34, Lemma 5.3 pp. 36-37 Eqs. (5.5)-(5.9), Prop. 2.6 p. 14 Remark 7, Lemma 6.1 p. 39, Lemma 6.2 pp. 40-43 (AUD-05, AUD-06, AUD-11)",
+            "prior_art": "arXiv:2411.02761v1 Lemma 5.1 Eq. (5.1) p. 34, Lemma 5.3 pp. 36-37 Eqs. (5.5)-(5.9), Lemma 5.4 p. 38, Prop. 2.6 p. 14 Remark 7, Lemma 6.1 pp. 39-40, Lemma 6.2 pp. 40-43 (AUD-05, AUD-06, AUD-11)",
             "new_additions": [
                 "corrected Lemma 5.3 second derivative -18432*J^6*mu*sigJ*q^-9*sin and half-Taylor beta_n=-9216",
                 "identified odd-quadrant contradiction and mixed 4 vs 4^3 in Eq. (5.7)",
-                "single-tangency window width/spacing/packing bounds, Hurwitz-zeta tail sandwich, O(h^(5/2)) relative density, dim_B=3/5, s_c=3/10, Moran toy dimensions, and non-overlapping double-sum exponent 35/6",
+                "two-term Lemma 6.1 center expansion (c_0, c_2) and honest case-by-case spacing, packing, density, dim_B, and double-sum bounds separating unconditional W_T=Theta(T^-10/3) from Case 1 (c_0!=0), Case 2 (c_0=0, c_2!=0), and Case 3 (general gamma_0)",
             ],
+        },
+        "center_coefficient_analysis": {
+            "c0_proved_nonzero_for_rpc3bp": False,
+            "reason": "Lemma 6.1 of arXiv:2411.02761v1 proves only eps_{*,T} = O(T^{-2/3}); Lemma 5.4 gives only approximate reversibility without explicit (a_n, a_tilde_n, b_n, c_n, d_n, Y_n), so neither c_0 != 0 nor c_2 != 0 is established for the RPC3BP tangencies mu_n.",
+            "C_def": "(pi/16)^(2/3)",
+            "c0_formula": "C * (1/a - d/a_tilde)",
+            "c2_formula": "C^2 * (-b/(a^2*a_tilde) - Y20/a_tilde^2 - (1/4)*(c/a^2 - d/a_tilde^2 + Y11/a_tilde)^2)",
+            "c2_pure_fold_formula": "-(C^2/4)*(c/a^2 - d/a_tilde^2)^2 (strictly negative for all c<0, d>0)",
+            "symmetric_benchmark_a_at_1_b0_cm1_d1": {
+                "c0": "0",
+                "c2_exact": "-(pi/16)^(4/3)",
+                "c2_arb": arb_ball_dict(c2_sym_exact, 35),
+                "asymptotic_W_over_G_coeff": "4/3",
+            },
+            "unconditional_results": {
+                "width_W_T_exponent": "-10/3",
+                "c1_formula": "(2/3)*C/(a*a_tilde^4)",
+                "tail_integral_coeff": "3/7",
+                "tail_integral_exponent": "-7/3",
+                "critical_convergence_exp_s_c": "3/10",
+            },
+            "case_1_c0_nonzero": {
+                "condition": "a != d*a_tilde (e.g., Theorem 5 asymmetric model a=1, a_tilde=5/4, d=1 where c_0 = C/5 > 0)",
+                "eps_star_exponent": "-2/3",
+                "gap_G_T_exponent": "-5/3",
+                "packing_W_over_G_exponent": "-5/3",
+                "tail_as_func_of_h_exponent": "7/2",
+                "relative_density_exponent": "5/2",
+                "box_dim_centers": "3/5",
+                "double_sum_nonoverlap_exponent": "35/6",
+                "zeta_35_6": arb_ball_dict(zeta_35_6, 35),
+            },
+            "case_2_c0_zero_c2_nonzero": {
+                "condition": "a = d*a_tilde and c_2 != 0 (holds unconditionally for pure fold b=0, Y20=Y11=0 with c<0, d>0, including symmetric reversible a=a_tilde=1, b=0, c=-1, d=1)",
+                "eps_star_exponent": "-4/3",
+                "gap_G_T_exponent": "-7/3",
+                "packing_W_over_G_exponent": "-1",
+                "tail_as_func_of_h_exponent": "7/4",
+                "relative_density_exponent": "3/4",
+                "box_dim_centers": "3/7",
+                "double_sum_nonoverlap_exponent": "35/12",
+                "zeta_35_12": arb_ball_dict(zeta_35_12, 35),
+            },
+            "case_3_general_gamma0": {
+                "condition": "eps_{*,T} = c_gamma * T^{-gamma_0} * (1 + o(1)), c_gamma != 0",
+                "asymptotic_disjointness_range": "2/3 <= gamma_0 < 7/3",
+                "gap_G_T_exponent": "-(gamma_0 + 1)",
+                "packing_W_over_G_exponent": "gamma_0 - 7/3",
+                "relative_density_exponent": "7/(3*gamma_0) - 1",
+                "box_dim_centers": "1/(1 + gamma_0)",
+                "double_sum_nonoverlap_exponent": "35/(9*gamma_0)",
+                "overlap_regime": "For gamma_0 >= 7/3 or eps_{*,T} == 0, windows may overlap; only the subadditive upper bound sum_{T>=T0} W_T = Theta(T0^{-7/3}) holds unconditionally.",
+            },
         },
         "lemma_5_3_audit": {
             "phase_exact": "(4*J/q)^3 = 64*J^3/q^3",
@@ -257,27 +380,36 @@ def main() -> None:
             },
         },
         "window_scaling": {
-            "eps_star_exponent": "-2/3",
-            "gap_G_T_exponent": "-5/3",
-            "width_W_T_exponent": "-10/3",
-            "packing_W_over_G_exponent": "-5/3",
-            "W_over_G_sq_is_constant": True,
-            "tail_integral_coeff": "3/7",
-            "tail_integral_exponent": "-7/3",
-            "tail_as_func_of_h_exponent": "7/2",
-            "relative_density_parabolic_exponent": "5/2",
+            "note": "Case 1 exponents below require c_0 != 0 (a != d*a_tilde); see center_coefficient_analysis for Case 2 (c_0=0, c_2!=0) and Case 3.",
+            "eps_star_exponent_case1": "-2/3",
+            "gap_G_T_exponent_case1": "-5/3",
+            "width_W_T_exponent_unconditional": "-10/3",
+            "packing_W_over_G_exponent_case1": "-5/3",
+            "eps_star_exponent_case2": "-4/3",
+            "gap_G_T_exponent_case2": "-7/3",
+            "packing_W_over_G_exponent_case2": "-1",
+            "W_over_G_sq_is_constant_case1": True,
+            "tail_integral_coeff_unconditional": "3/7",
+            "tail_integral_exponent_unconditional": "-7/3",
+            "tail_as_func_of_h_exponent_case1": "7/2",
+            "relative_density_parabolic_exponent_case1": "5/2",
+            "tail_as_func_of_h_exponent_case2": "7/4",
+            "relative_density_parabolic_exponent_case2": "3/4",
             "relative_density_hyperbolic_exponent": "1",
             "C_W_unit_box": arb_ball_dict(C_W_unit, 35),
             "total_W_T0_10_unit_box": arb_ball_dict(total_W_T0_10_unit, 35),
-            "T_disjoint_crit_unit_box": arb_ball_dict(T_disj_crit, 25),
-            "double_sum_nonoverlap_exponent": "35/6",
+            "T_disjoint_crit_unit_box_case1_c0_half_C": arb_ball_dict(T_disj_crit, 25),
+            "double_sum_nonoverlap_exponent_case1": "35/6",
             "zeta_35_6": arb_ball_dict(zeta_35_6, 35),
+            "double_sum_nonoverlap_exponent_case2": "35/12",
+            "zeta_35_12": arb_ball_dict(zeta_35_12, 35),
         },
         "hurwitz_zeta_table": hurwitz_table,
         "density_comparison": density_cmp,
         "fractal_exponents": {
-            "box_dim_centers_T_m2_3": "3/5",
-            "critical_convergence_exp_s_c": "3/10",
+            "box_dim_centers_case1_T_m2_3": "3/5",
+            "box_dim_centers_case2_T_m4_3": "3/7",
+            "critical_convergence_exp_s_c_unconditional": "3/10",
             "moran_toy_cascade": moran_rows,
         },
     }

@@ -33,6 +33,7 @@ SOURCE_INVENTORY = [
     ("2312.13819.pdf", "https://arxiv.org/abs/2312.13819", "Baldoma, Giralt & Guardia (2023)", "Coorbital homoclinic and chaotic dynamics in the Restricted 3-Body Problem"),
     ("2507.11375.pdf", "https://arxiv.org/abs/2507.11375", "Berger & Turaev (2025)", "On Kolmogorov-typical properties of symplectic dynamics"),
     ("2510.12929.pdf", "https://arxiv.org/abs/2510.12929", "Berger (2025)", "Wild dynamics on manifolds (ICM 2026 survey preprint)"),
+    ("chao-dyn_9901025.pdf", "https://arxiv.org/abs/chao-dyn/9901025", "Dullin, Meiss & Sterling (1999)", "Generic twistless bifurcations (arXiv:chao-dyn/9901025v1, Sec. 3.1 credits Moser 1994)"),
 ]
 
 
@@ -179,7 +180,25 @@ def main() -> None:
     checks.append(eval_check(
         "AUD-11", "arXiv:2411.02761v1", "Prop. 2.6 & Lemma 6.2, pp. 14, 40-43",
         "phi_T(kappa) = mu_n + eps_* + alpha^2*kappa with alpha = d_eta y_T = O(T^{-5/3})",
-        check_val_11, 1e-12, "Implies window width W_T = 4*alpha^2 = O(T^{-10/3}), tail sum O(T_0^{-7/3}), and zero density O(h^{5/2}) at mu_n."
+        check_val_11, 1e-12, "Unconditionally implies window width W_T = 4*alpha^2 = O(T^{-10/3}) and tail sum O(T_0^{-7/3}); density is O(h^{5/2}) when c_0 != 0 (Case 1) or O(h^{3/4}) when c_0 = 0, c_2 != 0 (Case 2)."
+    ))
+
+    # AUD-12: Dullin, Meiss & Sterling (1999) arXiv:chao-dyn/9901025v1 Sec. 3.1 (pp. 17-18 PNG inspected)
+    c_d, x_d, y_d = sp.symbols("c_d x_d y_d", real=True)
+    dms_conj_err = max(
+        float(abs((-x_d - (-x_d)).subs({x_d: sp.Rational(1, 3)}))),
+        float(abs((-(y_d - kap + x_d**2) - (kap - y_d - (-x_d)**2)).subs({x_d: sp.Rational(1, 3), y_d: sp.Rational(1, 5), kap: sp.Rational(7, 10)}))),
+    )
+    t2_d = (1 - c_d) / (1 + c_d)
+    tau0_dms = (3 * t2_d - 5) * (1 + t2_d) ** 3 / (64 * sp.pi * t2_d**2 * (3 - t2_d))
+    om1_ref = -(4 * c_d + 1) / (8 * (1 - c_d**2) * (1 - c_d) * (1 + 2 * c_d))
+    dms_twist_err = float(abs((tau0_dms - om1_ref / sp.pi).subs(c_d, sp.Rational(-1, 5)).evalf(40)))
+    k_root_err = float(abs((sp.Rational(-1, 4) ** 2 - 2 * sp.Rational(-1, 4)) - sp.Rational(9, 16)))
+    err_12 = max(dms_conj_err, dms_twist_err, k_root_err)
+    checks.append(eval_check(
+        "AUD-12", "arXiv:chao-dyn/9901025v1", "Sec. 3.1, pp. 17-18 (PNG inspected)",
+        "(x,y)->(y-k+x^2,-x), tau_0=(3t^2-5)(1+t^2)^3/(64*pi*t^4*(3-t^2)), k=9/16 (credits Moser 1994 [Mos94])",
+        err_12, 1e-30, "PNG confirms exact map (conjugate to H_kappa via phi(x,y)=(y,-x)), tau_0 = omega_1/pi identically, and k = 9/16 crediting Moser (1994) Math. Z. 216, 417-430 (factor -1/2). Minor prose typo on p. 18 prints ((1+k)/4)^(1/4) instead of ((1+k)/4)^(1/2) while omega_0 = arccos(-1/4)/(2*pi) is exact."
     ))
 
     # Manual-reading-only inventory (strictly separated from checked_by_calculation!)
